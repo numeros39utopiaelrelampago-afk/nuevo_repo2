@@ -48,6 +48,12 @@ if (!file_exists($rutaImagen)) {
         onclick="agregarProducto(<?php echo $producto['id']; ?>, '<?php echo addslashes($producto['nombre']); ?>', <?php echo $producto['precio']; ?>, <?php echo $producto['stock']; ?>)">
     🛒 Agregar al Carrito
 </button>
+<?php if (!empty($producto['descripcion'])): ?>
+    <div class="mt-4 pt-3 border-top">
+        <h5>Descripción</h5>
+        <p class="text-muted"><?= nl2br(htmlspecialchars($producto['descripcion'])) ?></p>
+    </div>
+<?php endif; ?>
     </div>
 
 </section>

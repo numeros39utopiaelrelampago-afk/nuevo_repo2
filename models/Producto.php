@@ -141,32 +141,34 @@ function obtenerProductoPorIdAdmin($id) {
 // Listado 
 function obtenerTodosLosProductosAdmin() {
     $conexion = obtenerConexion();
-    $sql = "SELECT id, nombre, precio, stock, rareza, categoria FROM productos ORDER BY id DESC";
+    $sql = "SELECT id, nombre, precio, stock, rareza, descripcion, categoria FROM productos ORDER BY id DESC";
     $stmt = $conexion->query($sql);
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
 // Alta 
-function crearProducto($nombre, $precio, $stock, $rareza, $idCategoria) {
+function crearProducto($nombre, $precio, $stock, $rareza, $descripcion, $idCategoria, $imagen = null) {
     $conexion = obtenerConexion();
     
-    $sql = "INSERT INTO productos (nombre, precio, stock, rareza, id_categoria) 
-            VALUES (:nombre, :precio, :stock, :rareza, :id_categoria)";
+    $sql = "INSERT INTO productos (nombre, precio, stock, rareza, descripcion, imagen, id_categoria) 
+            VALUES (:nombre, :precio, :stock, :rareza, :descripcion, :imagen, :id_categoria)";
             
     $stmt = $conexion->prepare($sql);
     $stmt->execute([
         ':nombre'       => $nombre,
         ':precio'       => $precio,
-        ':stock'        => $stock,
+        ':stock'        => (int)$stock,
         ':rareza'       => $rareza,
+        ':descripcion'  => !empty($descripcion) ? $descripcion : null,
+        ':imagen'       => $imagen,
         ':id_categoria' => (int)$idCategoria
     ]);
 
     return $conexion->lastInsertId();
 }
 
-// Modificación
-function actualizarProducto($id, $nombre, $precio, $stock, $rareza, $idCategoria) {
+// Modificacion
+function actualizarProducto($id, $nombre, $precio, $stock, $rareza, $descripcion, $idCategoria, $imagen = null) {
     $conexion = obtenerConexion();
     
     $sql = "UPDATE productos 
@@ -174,6 +176,8 @@ function actualizarProducto($id, $nombre, $precio, $stock, $rareza, $idCategoria
                 precio = :precio, 
                 stock = :stock, 
                 rareza = :rareza, 
+                descripcion = :descripcion, 
+                imagen = :imagen,
                 id_categoria = :id_categoria 
             WHERE id = :id";
             
@@ -184,10 +188,11 @@ function actualizarProducto($id, $nombre, $precio, $stock, $rareza, $idCategoria
         ':precio'       => $precio,
         ':stock'        => (int)$stock,
         ':rareza'       => $rareza,
+        ':descripcion'  => !empty($descripcion) ? $descripcion : null,
+        ':imagen'       => $imagen,
         ':id_categoria' => (int)$idCategoria
     ]);
 }
-
 // Baja 
 function eliminarProducto($id) {
     $conexion = obtenerConexion();
