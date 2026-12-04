@@ -151,6 +151,7 @@ function crearProductoAdmin() {
         $precio      = isset($_POST['precio']) ? floatval($_POST['precio']) : 0.0;
         $stock       = isset($_POST['stock']) ? intval($_POST['stock']) : 0;
         $rareza      = isset($_POST['rareza']) ? strtoupper(trim($_POST['rareza'])) : '';
+        $descripcion = isset($_POST['descripcion']) ? trim($_POST['descripcion']) : '';
         $idCategoria = isset($_POST['categoria']) ? intval($_POST['categoria']) : 0;
 
         $categoriasBD = obtenerCategorias();
@@ -173,7 +174,7 @@ if (!in_array($rareza, $rarezasValidas, true)) {
 }
 
         if (!empty($nombre) && $precio > 0 && $stock >= 0) {
-            crearProducto($nombre, $precio, $stock, $rareza, $idCategoria);
+            crearProducto($nombre, $precio, $stock, $rareza, $descripcion, $idCategoria);
             header("Location: index.php?accion=admin_productos&mensaje=Carta agregada con éxito");
         } else {
             header("Location: index.php?accion=admin_productos&error=Completá todos los campos obligatorios y asegurate de ingresar valores válidos");
@@ -206,6 +207,7 @@ function modificarProductoAdmin() {
         $precio      = isset($_POST['precio']) ? floatval($_POST['precio']) : 0.0;
         $stock       = isset($_POST['stock']) ? intval($_POST['stock']) : 0;
         $rareza      = isset($_POST['rareza']) ? strtoupper(trim($_POST['rareza'])) : '';
+        $descripcion = isset($_POST['descripcion']) ? trim($_POST['descripcion']) : '';
         $idCategoria = isset($_POST['categoria']) ? intval($_POST['categoria']) : 0;
 
         if ($id <= 0) {
@@ -247,7 +249,7 @@ function modificarProductoAdmin() {
             exit;
         }
 
-        actualizarProducto($id, $nombre, $precio, $stock, $rareza, $idCategoria);
+        actualizarProducto($id, $nombre, $precio, $stock, $rareza, $descripcion, $idCategoria);
         header("Location: index.php?accion=admin_productos&mensaje=Producto modificado con éxito");
         exit;
     }

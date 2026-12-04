@@ -28,7 +28,7 @@ include __DIR__ . '/../../includes/head.php';
                         <input type="number" step="0.01" min="0.01" name="precio" class="form-control" required>
                     </div>
                     <div class="mb-2">
-                        <label class="form-label fw-bold">Stock inicial:</label>
+                        <label class="form-label fw-bold">Stock:</label>
                         <input type="number" step="1" min="0" name="stock" value="1" class="form-control" required>
                     </div>
                     <div class="mb-3">
@@ -63,6 +63,11 @@ include __DIR__ . '/../../includes/head.php';
     <?php endforeach; ?>
 </select>
                     </div>
+                    <div class="mb-3">
+    <label for="descripcion" class="form-label">Descripción / Estado de la carta</label>
+    <textarea class="form-control" id="descripcion" name="descripcion" rows="4" 
+            placeholder="Ej: Estado Near Mint (NM), edición unlimited..."><?= isset($producto['descripcion']) ? htmlspecialchars($producto['descripcion']) : '' ?></textarea>
+</div>
                     <button type="submit" class="btn btn-primary w-100">Agregar Producto</button>
                 </form>
             </div>
@@ -81,7 +86,7 @@ include __DIR__ . '/../../includes/head.php';
                                 <th>Stock</th>
                                 <th>Rareza</th>
                                 <th>Categoría</th>
-                                <th>Estado></th>
+                                <th>Estado</th>
                                 <th>Acciones</th>
                             </tr>
                         </thead>
