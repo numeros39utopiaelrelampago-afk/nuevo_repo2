@@ -1,7 +1,7 @@
 </main>
 
 <footer>
-    <p>© <?php echo date('Y'); ?> Matías Quinteros - Trabajo Final Programación 2</p>
+    <p>© <?php echo date('Y'); ?> Matías Quinteros</p>
 </footer>
 
 <script src="assets/js/bootstrap.bundle.min.js"></script>

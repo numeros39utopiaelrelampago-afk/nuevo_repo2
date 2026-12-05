@@ -19,6 +19,7 @@ include __DIR__ . '/../../includes/header.php';
             <img src="/../assets/img/banner2.jpg" class="d-block w-100 object-fit-cover" style="height: 200px;" alt="Accesorios">
         </a>
     </div>
+</div>
 
   <button class="carousel-control-prev" type="button" data-bs-target="#bannerCarousel" data-bs-slide="prev">
     <span class="carousel-control-prev-icon" aria-hidden="true"></span>

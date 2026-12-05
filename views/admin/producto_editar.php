@@ -15,7 +15,7 @@ include __DIR__ . '/../../includes/head.php';
 <?php endif; ?>
         
         <form method="POST" action="index.php?accion=admin_prod_editar&id=<?php echo $producto['id']; ?>" enctype="multipart/form-data" style="max-width: 500px;">
-            <input type="hidden" name="id" value="<?php echo htmlspecialchars($producto['id']); ?>">
+    <input type="hidden" name="id" value="<?php echo htmlspecialchars($producto['id']); ?>">
             <p>
                 <label>Nombre:</label><br>
                 <input type="text" name="nombre" value="<?php echo htmlspecialchars($producto['nombre']); ?>" required style="width: 100%;">
@@ -63,17 +63,6 @@ include __DIR__ . '/../../includes/head.php';
         <?php endforeach; ?>
     </select>
             </p>
-        <p>
-                <label for="categoria" class="form-label">Categoría:</label>
-    <select name="categoria" id="categoria" class="form-select" required>
-        <option value="">Seleccione una categoría</option>
-        <?php foreach ($listaCategorias as $cat): ?>
-            <option value="<?php echo $cat['id']; ?>" 
-                <?php echo ($cat['id'] == $producto['id_categoria']) ? 'selected' : ''; ?>>
-                <?php echo htmlspecialchars($cat['nombre']); ?>
-            </option>
-        <?php endforeach; ?>
-    </select>
             <p>
                 <label for="categoria" class="form-label">Categoría:</label>
                 <select name="categoria" id="categoria" class="form-select" required>
@@ -98,12 +87,12 @@ include __DIR__ . '/../../includes/head.php';
                 <?php if (!empty($producto['imagen'])): ?>
                     <div class="mb-2">
                         <img src="assets/img/productos/<?php echo htmlspecialchars($producto['imagen']); ?>" 
-                             alt="Imagen actual" 
-                             class="img-thumbnail" 
-                             style="max-height: 120px;">
-                        <small class="d-block text-muted">Si no seleccionás una nueva, se mantiene la actual.</small>
-                    </div>
-                <?php endif; ?>
+             alt="Imagen actual" 
+             class="img-thumbnail" 
+             style="max-height: 120px;">
+        <small class="d-block text-muted">Si no seleccionás una nueva, se mantiene la actual.</small>
+    </div>
+<?php endif; ?>
                 <input class="form-control" type="file" id="imagen" name="imagen" accept="image/jpeg, image/png, image/webp">
             </div>
 

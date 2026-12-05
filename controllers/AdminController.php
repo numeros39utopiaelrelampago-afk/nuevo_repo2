@@ -112,6 +112,8 @@ function borrarClienteAdmin() {
     exit;
 }
 
+
+
 // ==========================================
 // SECCIÓN: ABML PRODUCTOS
 // ==========================================
@@ -150,7 +152,7 @@ function crearProductoAdmin() {
         $nombre      = isset($_POST['nombre']) ? trim($_POST['nombre']) : '';
         $precio      = isset($_POST['precio']) ? floatval($_POST['precio']) : 0.0;
         $stock       = isset($_POST['stock']) ? intval($_POST['stock']) : 0;
-        $rareza      = isset($_POST['rareza']) ? strtoupper(trim($_POST['rareza'])) : '';
+        $rareza      = isset($_POST['rareza']) ? strtolower(trim($_POST['rareza'])) : '';
         $descripcion = isset($_POST['descripcion']) ? trim($_POST['descripcion']) : '';
         $idCategoria = isset($_POST['categoria']) ? intval($_POST['categoria']) : 0;
 
@@ -162,40 +164,34 @@ function crearProductoAdmin() {
             exit;
         }
 
-        $rareza = isset($_POST['rareza']) ? strtolower(trim($_POST['rareza'])) : '';
+        $rarezasValidas = [
+            'common', 'rare', 'super', 'ultra', 'secret', 'ultimate', 'ghost',
+            'gold', 'platinum', 'prismatic collector', 'prismatic secret', 
+            'qcr', 'shatterfoil', 'collector', 'otra'
+        ];
 
-$rarezasValidas = [
-    'common', 'rare', 'super', 'ultra', 'secret', 'ultimate', 'ghost',
-    'gold', 'platinum', 'prismatic collector', 'prismatic secret', 
-    'qcr', 'shatterfoil', 'collector', 'otra'
-];
-
-if (!in_array($rareza, $rarezasValidas, true)) {
-}
-
-        if (!empty($nombre) && $precio > 0 && $stock >= 0) {
-            crearProducto($nombre, $precio, $stock, $rareza, $descripcion, $idCategoria);
-            header("Location: index.php?accion=admin_productos&mensaje=Carta agregada con éxito");
-        } else {
-            header("Location: index.php?accion=admin_productos&error=Completá todos los campos obligatorios y asegurate de ingresar valores válidos");
+        if (!in_array($rareza, $rarezasValidas, true)) {
+            header("Location: index.php?accion=admin_productos&error=Rareza no válida seleccionada");
+            exit;
         }
+
+        if (empty($nombre) || $precio <= 0 || $stock < 0) {
+            header("Location: index.php?accion=admin_productos&error=Completá todos los campos obligatorios y asegurate de ingresar valores válidos");
+            exit;
+        }
+
+        // Procesar imagen principal
+        $nombreImagen = procesarSubidaImagen('imagen');
+        if ($nombreImagen === false) {
+            header("Location: index.php?accion=admin_productos&error=Error al subir la imagen. Solo se permiten formatos JPG, PNG o WEBP");
+            exit;
+        }
+
+        // Se pasa $nombreImagen (puede ser 'prod_xxx.jpg' o null si no subió foto)
+        crearProducto($nombre, $precio, $stock, $rareza, $descripcion, $idCategoria, $nombreImagen);
+        header("Location: index.php?accion=admin_productos&mensaje=Carta agregada con éxito");
         exit;
     }
-}
-
-function editarProductoAdmin() {
-    verificarEsAdmin();
-    $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
-
-    $producto = obtenerProductoPorIdAdmin($id);
-    if (!$producto) {
-        header("Location: index.php?accion=admin_productos&error=Producto no encontrado");
-        exit;
-    }
-
-    $listaCategorias = obtenerCategorias();
-
-    require_once __DIR__ . '/../views/admin/producto_editar.php';
 }
 
 function modificarProductoAdmin() {
@@ -239,7 +235,7 @@ function modificarProductoAdmin() {
         }
 
         $rarezasValidas = [
-            'COMMON', 'RARE', 'SUPER', 'ULTRA', 'SECRET', 'ULTIMATE', 
+            'COMMON', 'RARE', 'SUPER', 'ULTRA', 'SECRET', 'ULTIMATE', 'GHOST',
             'GOLD', 'PLATINUM', 'PRISMATIC COLLECTOR', 'PRISMATIC SECRET', 
             'QCR', 'SHATTERFOIL', 'COLLECTOR', 'OTRA'
         ];
@@ -249,10 +245,50 @@ function modificarProductoAdmin() {
             exit;
         }
 
-        actualizarProducto($id, $nombre, $precio, $stock, $rareza, $descripcion, $idCategoria);
+        $productoActual = obtenerProductoPorIdAdmin($id);
+        $imagenFinal = $productoActual['imagen'] ?? null;
+
+        $nuevaImagen = procesarSubidaImagen('imagen');
+        if ($nuevaImagen === false) {
+            header("Location: index.php?accion=admin_prod_editar&id={$id}&error=Formato de imagen inválido. Usá JPG, PNG o WEBP");
+            exit;
+        }
+
+        if ($nuevaImagen !== null) {
+            if (!empty($imagenFinal) && $imagenFinal !== 'default.jpg') {
+                $rutaVieja = __DIR__ . '/../assets/img/productos/' . $imagenFinal;
+                if (file_exists($rutaVieja)) {
+                    unlink($rutaVieja);
+                }
+            }
+            $imagenFinal = $nuevaImagen;
+        }
+
+        actualizarProducto($id, $nombre, $precio, $stock, $rareza, $descripcion, $idCategoria, $imagenFinal);
         header("Location: index.php?accion=admin_productos&mensaje=Producto modificado con éxito");
         exit;
     }
+}
+
+function editarProductoAdmin() {
+    verificarEsAdmin();
+
+    $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
+    if ($id <= 0) {
+        header("Location: index.php?accion=admin_productos&error=ID de producto inválido");
+        exit;
+    }
+
+    $producto = obtenerProductoPorIdAdmin($id);
+    if (!$producto) {
+        header("Location: index.php?accion=admin_productos&error=Producto no encontrado");
+        exit;
+    }
+
+    $listaCategorias = obtenerCategorias();
+    $error = $_GET['error'] ?? '';
+
+    require_once __DIR__ . '/../views/admin/producto_editar.php';
 }
 
 // Baja
@@ -264,4 +300,37 @@ function borrarProductoAdmin() {
     }
     header("Location: index.php?accion=admin_productos&mensaje=Producto dado de baja con éxito");
     exit;
+}
+
+function procesarSubidaImagen($nombreInput = 'imagen') {
+    if (!isset($_FILES[$nombreInput]) || $_FILES[$nombreInput]['error'] === UPLOAD_ERR_NO_FILE) {
+        return null; // No se seleccionó ningún archivo
+    }
+
+    if ($_FILES[$nombreInput]['error'] !== UPLOAD_ERR_OK) {
+        return false; // Ocurrió un error en la transferencia
+    }
+
+    $extensionesPermitidas = ['jpg', 'jpeg', 'png', 'webp'];
+    $nombreOriginal = $_FILES[$nombreInput]['name'];
+    $extension = strtolower(pathinfo($nombreOriginal, PATHINFO_EXTENSION));
+
+    if (!in_array($extension, $extensionesPermitidas, true)) {
+        return false; // Formato no permitido
+    }
+
+    // Ruta física a assets/img/productos/ desde la carpeta controllers/
+    $carpetaDestino = __DIR__ . '/../assets/img/productos/';
+    if (!is_dir($carpetaDestino)) {
+        mkdir($carpetaDestino, 0755, true);
+    }
+
+    $nombreUnico = uniqid('prod_') . '.' . $extension;
+    $rutaFinal = $carpetaDestino . $nombreUnico;
+
+    if (move_uploaded_file($_FILES[$nombreInput]['tmp_name'], $rutaFinal)) {
+        return $nombreUnico;
+    }
+
+    return false;
 }

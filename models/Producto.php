@@ -128,10 +128,10 @@ function obtenerProductoPorIdAdmin($id) {
     $conexion = obtenerConexion();
     
     $sql = "SELECT p.*, c.nombre AS categoria 
-        FROM productos p 
-        LEFT JOIN categorias c ON p.id_categoria = c.id 
-        WHERE p.id = :id AND p.activo = 1 AND p.stock > 0 
-        LIMIT 1";
+            FROM productos p 
+            LEFT JOIN categorias c ON p.id_categoria = c.id 
+            WHERE p.id = :id 
+            LIMIT 1";
 
     $stmt = $conexion->prepare($sql);
     $stmt->execute([':id' => (int)$id]);
