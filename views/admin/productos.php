@@ -18,58 +18,63 @@ include __DIR__ . '/../../includes/head.php';
         <div class="col-lg-4 col-md-5 mb-4">
             <div class="card shadow-sm border p-3">
                 <h4 class="mb-3">Cargar Nuevo Producto</h4>
-                <form method="POST" action="index.php?accion=admin_prod_crear">
-                    <div class="mb-2">
-                        <label class="form-label fw-bold">Nombre:</label>
-                        <input type="text" name="nombre" class="form-control" placeholder="Ej: forbidden droplet..." required>
-                    </div>
-                    <div class="mb-2">
-                        <label class="form-label fw-bold">Precio ($):</label>
-                        <input type="number" step="0.01" min="0.01" name="precio" class="form-control" required>
-                    </div>
-                    <div class="mb-2">
-                        <label class="form-label fw-bold">Stock:</label>
-                        <input type="number" step="1" min="0" name="stock" value="1" class="form-control" required>
-                    </div>
-                    <div class="mb-3">
-    <label for="rareza" class="form-label">Rareza:</label>
-    <select name="rareza" id="rareza" class="form-select" required>
-        <option value="">Seleccione una rareza</option>
-        <option value="common">Common</option>
-        <option value="rare">Rare</option>
-        <option value="super">Super</option>
-        <option value="ultra">Ultra</option>
-        <option value="secret">Secret</option>
-        <option value="ultimate">Ultimate</option>
-        <option value="ghost">Ghost</option>
-        <option value="gold">Gold</option>
-        <option value="platinum">Platinum</option>
-        <option value="prismatic collector">Prismatic Collector</option>
-        <option value="prismatic secret">Prismatic Secret</option>
-        <option value="qcr">QCR</option>
-        <option value="shatterfoil">Shatterfoil</option>
-        <option value="collector">Collector</option>
-        <option value="otra">Otra</option>
-    </select>
-</div>
-                    <div class="mb-3">
-                        <label for="categoria" class="form-label">Categoría:</label>
-<select name="categoria" id="categoria" class="form-select" required>
-    <option value="">Seleccione una categoría</option>
-    <?php foreach ($listaCategorias as $cat): ?>
-        <option value="<?php echo $cat['id']; ?>">
-            <?php echo htmlspecialchars($cat['nombre']); ?>
-        </option>
-    <?php endforeach; ?>
-</select>
-                    </div>
-                    <div class="mb-3">
-    <label for="descripcion" class="form-label">Descripción / Estado de la carta</label>
-    <textarea class="form-control" id="descripcion" name="descripcion" rows="4" 
-            placeholder="Ej: Estado Near Mint (NM), edición unlimited..."><?= isset($producto['descripcion']) ? htmlspecialchars($producto['descripcion']) : '' ?></textarea>
-</div>
-                    <button type="submit" class="btn btn-primary w-100">Agregar Producto</button>
-                </form>
+                <form method="POST" action="index.php?accion=admin_prod_crear" enctype="multipart/form-data">
+    <div class="mb-2">
+        <label class="form-label fw-bold">Nombre:</label>
+        <input type="text" name="nombre" class="form-control" placeholder="Ej: forbidden droplet..." required>
+    </div>
+    <div class="mb-2">
+        <label class="form-label fw-bold">Precio ($):</label>
+        <input type="number" step="0.01" min="0.01" name="precio" class="form-control" required>
+    </div>
+    <div class="mb-2">
+        <label class="form-label fw-bold">Stock:</label>
+        <input type="number" step="1" min="0" name="stock" value="1" class="form-control" required>
+    </div>
+    <div class="mb-3">
+        <label for="rareza" class="form-label">Rareza:</label>
+        <select name="rareza" id="rareza" class="form-select" required>
+            <option value="">Seleccione una rareza</option>
+            <option value="common">Common</option>
+            <option value="rare">Rare</option>
+            <option value="super">Super</option>
+            <option value="ultra">Ultra</option>
+            <option value="secret">Secret</option>
+            <option value="ultimate">Ultimate</option>
+            <option value="ghost">Ghost</option>
+            <option value="gold">Gold</option>
+            <option value="platinum">Platinum</option>
+            <option value="prismatic collector">Prismatic Collector</option>
+            <option value="prismatic secret">Prismatic Secret</option>
+            <option value="qcr">QCR</option>
+            <option value="shatterfoil">Shatterfoil</option>
+            <option value="collector">Collector</option>
+            <option value="otra">Otra</option>
+        </select>
+    </div>
+    <div class="mb-3">
+        <label for="categoria" class="form-label">Categoría:</label>
+        <select name="categoria" id="categoria" class="form-select" required>
+            <option value="">Seleccione una categoría</option>
+            <?php foreach ($listaCategorias as $cat): ?>
+                <option value="<?php echo $cat['id']; ?>">
+                    <?php echo htmlspecialchars($cat['nombre']); ?>
+                </option>
+            <?php endforeach; ?>
+        </select>
+    </div>
+    <div class="mb-3">
+        <label for="descripcion" class="form-label">Descripción / Estado de la carta</label>
+        <textarea class="form-control" id="descripcion" name="descripcion" rows="4" 
+                placeholder="Ej: Estado Near Mint (NM), edición unlimited..."></textarea>
+    </div>
+    <div class="mb-3">
+        <label for="imagen" class="form-label">Imagen Principal:</label>
+        <input class="form-control" type="file" id="imagen" name="imagen" accept="image/jpeg, image/png, image/webp">
+        <small class="text-muted">Si no elegís ninguna, usará default.jpg.</small>
+    </div>
+    <button type="submit" class="btn btn-primary w-100">Agregar Producto</button>
+</form>
             </div>
         </div>
 
