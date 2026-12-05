@@ -79,31 +79,32 @@ include __DIR__ . '/../../includes/header.php';
         <?php foreach ($productos as $prod): ?>
             <div class="tarjeta-producto">
                 <?php 
-                    $rutaImagen = "assets/img/productos/" . $prod['id'] . ".jpg";
-                    if (!file_exists($rutaImagen)) {
+                    if (!empty($prod['imagen']) && file_exists("assets/img/productos/" . $prod['imagen'])) {
+                        $rutaImagen = "assets/img/productos/" . htmlspecialchars($prod['imagen']);
+                    } else {
                         $rutaImagen = "assets/img/productos/default.jpg";
                     }
                 ?>
 
                 <a href="index.php?accion=detalle&id=<?php echo $prod['id']; ?>">
-                <img src="<?php echo $rutaImagen; ?>" alt="<?php echo htmlspecialchars($prod['nombre']); ?>">
+                    <img src="<?php echo $rutaImagen; ?>" alt="<?php echo htmlspecialchars($prod['nombre']); ?>">
                 </a>
                 
                 <h3>
-                <a href="index.php?accion=detalle&id=<?php echo $prod['id']; ?>" style="text-decoration: none; color: inherit;">
-                <?php echo htmlspecialchars($prod['nombre']); ?>
-                </a>
-               </h3>
+                    <a href="index.php?accion=detalle&id=<?php echo $prod['id']; ?>" style="text-decoration: none; color: inherit;">
+                        <?php echo htmlspecialchars($prod['nombre']); ?>
+                    </a>
+                </h3>
                 
                 <p><strong>Rareza:</strong> <span style="text-transform: uppercase; color: #b45309; font-weight: bold; background: #fef3c7;"><?php echo htmlspecialchars($prod['rareza']); ?></span></p>
                 <p><strong>Precio:</strong> $<?php echo number_format($prod['precio'], 2); ?></p>
                 <p><small>Stock: <?php echo $prod['stock']; ?></small></p>
 
                 <button type="button" 
-        class="btn btn-sm btn-dark w-100 mt-2" 
-        onclick="agregarProducto(<?php echo $prod['id']; ?>, '<?php echo addslashes($prod['nombre']); ?>', <?php echo $prod['precio']; ?>, <?php echo $prod['stock']; ?>)">
-    Agregar al Carrito
-</button>
+                        class="btn btn-sm btn-dark w-100 mt-2" 
+                        onclick="agregarProducto(<?php echo $prod['id']; ?>, '<?php echo addslashes($prod['nombre']); ?>', <?php echo $prod['precio']; ?>, <?php echo $prod['stock']; ?>)">
+                    Agregar al Carrito
+                </button>
             </div>
         <?php endforeach; ?>
     <?php endif; ?>

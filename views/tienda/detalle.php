@@ -3,8 +3,9 @@ $tituloPagina = "Detalle";
 include __DIR__ . '/../../includes/head.php';
 include __DIR__ . '/../../includes/header.php';
 
-$rutaImagen = "assets/img/productos/" . $producto['id'] . ".jpg";
-if (!file_exists($rutaImagen)) {
+if (!empty($producto['imagen']) && file_exists("assets/img/productos/" . $producto['imagen'])) {
+    $rutaImagen = "assets/img/productos/" . htmlspecialchars($producto['imagen']);
+} else {
     $rutaImagen = "assets/img/productos/default.jpg";
 }
 ?>
@@ -49,12 +50,13 @@ if (!file_exists($rutaImagen)) {
     🛒 Agregar al Carrito
 </button>
 <?php if (!empty($producto['descripcion'])): ?>
-    <div class="mt-4 pt-3 border-top">
-        <h5>Descripción</h5>
-        <p class="text-muted"><?= nl2br(htmlspecialchars($producto['descripcion'])) ?></p>
-    </div>
-<?php endif; ?>
-    </div>
+        <div class="mt-4 pt-3 border-top">
+            <h5 class="fs-6 text-uppercase text-muted mb-2">Descripción</h5>
+            <p class="mb-0" style="white-space: pre-line;">
+                <?php echo htmlspecialchars($producto['descripcion']) ?></p>
+        </div>
+    <?php endif; ?>
+</div>
 
 </section>
 
