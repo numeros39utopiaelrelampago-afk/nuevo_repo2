@@ -223,3 +223,38 @@ function obtenerProductosPaginadosAdmin($limite = 10, $offset = 0) {
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
+
+function agregarImagenProducto($idProducto, $nombreImagen) {
+    $conexion = obtenerConexion();
+    $sql = "INSERT INTO producto_imagenes (id_producto, imagen) VALUES (:id_producto, :imagen)";
+    $stmt = $conexion->prepare($sql);
+    return $stmt->execute([
+        ':id_producto' => (int)$idProducto,
+        ':imagen'      => $nombreImagen
+    ]);
+}
+
+function obtenerImagenesProducto($idProducto) {
+    $conexion = obtenerConexion();
+    $sql = "SELECT * FROM producto_imagenes WHERE id_producto = :id_producto ORDER BY id ASC";
+    $stmt = $conexion->prepare($sql);
+    $stmt->execute([':id_producto' => (int)$idProducto]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+function eliminarImagenSecundaria($idImagen) {
+    $conexion = obtenerConexion();
+    $stmtSelect = $conexion->prepare("SELECT imagen FROM producto_imagenes WHERE id = :id");
+    $stmtSelect->execute([':id' => (int)$idImagen]);
+    $fila = $stmtSelect->fetch(PDO::FETCH_ASSOC);
+
+    if ($fila) {
+        $rutaArchivo = __DIR__ . '/../assets/img/productos/' . $fila['imagen'];
+        if (file_exists($rutaArchivo)) {
+            unlink($rutaArchivo);
+        }
+        $stmtDelete = $conexion->prepare("DELETE FROM producto_imagenes WHERE id = :id");
+        return $stmtDelete->execute([':id' => (int)$idImagen]);
+    }
+    return false;
+}

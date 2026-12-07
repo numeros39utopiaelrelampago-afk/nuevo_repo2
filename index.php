@@ -18,11 +18,11 @@ switch ($accion) {
         mostrarLogin();
         break;
     case 'registro':
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        procesarRegistro();
-    } else {
-        mostrarLogin();
-    }
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            procesarRegistro();
+        } else {
+            mostrarLogin();
+        }
     break;
     case 'autenticar':
         procesarLogin();
@@ -79,14 +79,17 @@ switch ($accion) {
         crearProductoAdmin();
         break;
     case 'admin_prod_editar':
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        modificarProductoAdmin();
-    } else {
-        editarProductoAdmin();
-    }
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            modificarProductoAdmin();
+        } else {
+            editarProductoAdmin();
+        }
     break;
     case 'admin_prod_eliminar':
         borrarProductoAdmin();
+        break;
+    case 'admin_prod_borrar_img':
+        borrarImagenSecundariaAdmin();
         break;
 
     default:

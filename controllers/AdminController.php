@@ -188,7 +188,10 @@ function crearProductoAdmin() {
         }
 
         // Se pasa $nombreImagen (puede ser 'prod_xxx.jpg' o null si no subió foto)
-        crearProducto($nombre, $precio, $stock, $rareza, $descripcion, $idCategoria, $nombreImagen);
+        $nuevoId = crearProducto($nombre, $precio, $stock, $rareza, $descripcion, $idCategoria, $nombreImagen);
+            if ($nuevoId) {
+                procesarSubidaImagenesExtra($nuevoId);
+            }
         header("Location: index.php?accion=admin_productos&mensaje=Carta agregada con éxito");
         exit;
     }
@@ -265,6 +268,7 @@ function modificarProductoAdmin() {
         }
 
         actualizarProducto($id, $nombre, $precio, $stock, $rareza, $descripcion, $idCategoria, $imagenFinal);
+        procesarSubidaImagenesExtra($id);
         header("Location: index.php?accion=admin_productos&mensaje=Producto modificado con éxito");
         exit;
     }
@@ -286,6 +290,7 @@ function editarProductoAdmin() {
     }
 
     $listaCategorias = obtenerCategorias();
+    $imagenesExtra = obtenerImagenesProducto($id);
     $error = $_GET['error'] ?? '';
 
     require_once __DIR__ . '/../views/admin/producto_editar.php';
@@ -333,4 +338,47 @@ function procesarSubidaImagen($nombreInput = 'imagen') {
     }
 
     return false;
+}
+
+function procesarSubidaImagenesExtra($idProducto, $nombreInput = 'imagenes_extra') {
+    if (!isset($_FILES[$nombreInput]) || empty($_FILES[$nombreInput]['name'][0])) {
+        return;
+    }
+
+    $extensionesPermitidas = ['jpg', 'jpeg', 'png', 'webp'];
+    $carpetaDestino = __DIR__ . '/../assets/img/productos/';
+    $totalArchivos = count($_FILES[$nombreInput]['name']);
+
+    for ($i = 0; $i < $totalArchivos; $i++) {
+        if ($_FILES[$nombreInput]['error'][$i] === UPLOAD_ERR_OK) {
+            $nombreOriginal = $_FILES[$nombreInput]['name'][$i];
+            $extension = strtolower(pathinfo($nombreOriginal, PATHINFO_EXTENSION));
+
+            if (in_array($extension, $extensionesPermitidas, true)) {
+                $nombreUnico = uniqid('prod_' . $idProducto . '_extra_') . '.' . $extension;
+                $rutaFinal = $carpetaDestino . $nombreUnico;
+
+                if (move_uploaded_file($_FILES[$nombreInput]['tmp_name'][$i], $rutaFinal)) {
+                    agregarImagenProducto($idProducto, $nombreUnico);
+                }
+            }
+        }
+    }
+}
+
+function borrarImagenSecundariaAdmin() {
+    verificarEsAdmin();
+
+    $idImagen   = isset($_GET['id_img']) ? (int)$_GET['id_img'] : 0;
+    $idProducto = isset($_GET['id_prod']) ? (int)$_GET['id_prod'] : 0;
+
+    if ($idImagen > 0 && $idProducto > 0) {
+        if (eliminarImagenSecundaria($idImagen)) {
+            header("Location: index.php?accion=admin_prod_editar&id={$idProducto}&mensaje=Foto secundaria eliminada");
+            exit;
+        }
+    }
+
+    header("Location: index.php?accion=admin_prod_editar&id={$idProducto}&error=No se pudo eliminar la foto");
+    exit;
 }

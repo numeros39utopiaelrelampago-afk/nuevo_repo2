@@ -48,6 +48,7 @@ function mostrarDetalleProducto() {
         exit;
     }
 
+    $imagenesExtra = obtenerImagenesProducto($id);
     require_once __DIR__ . '/../views/tienda/detalle.php';
 }
 

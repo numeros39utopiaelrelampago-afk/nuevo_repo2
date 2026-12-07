@@ -79,7 +79,7 @@ include __DIR__ . '/../../includes/head.php';
             <div class="mb-3">
                 <label for="descripcion" class="form-label">Descripción:</label>
                 <textarea name="descripcion" id="descripcion" class="form-control" rows="3" 
-                          placeholder="Estado de la carta, edición, detalles..."><?php echo htmlspecialchars($producto['descripcion'] ?? ''); ?></textarea>
+                placeholder="Estado de la carta, edición, detalles..."><?php echo htmlspecialchars($producto['descripcion'] ?? ''); ?></textarea>
             </div>
 
             <div class="mb-3">
@@ -87,13 +87,46 @@ include __DIR__ . '/../../includes/head.php';
                 <?php if (!empty($producto['imagen'])): ?>
                     <div class="mb-2">
                         <img src="assets/img/productos/<?php echo htmlspecialchars($producto['imagen']); ?>" 
-             alt="Imagen actual" 
-             class="img-thumbnail" 
-             style="max-height: 120px;">
-        <small class="d-block text-muted">Si no seleccionás una nueva, se mantiene la actual.</small>
-    </div>
-<?php endif; ?>
+                             alt="Imagen actual" 
+                             class="img-thumbnail" 
+                             style="max-height: 120px;">
+                        <small class="d-block text-muted">Si no seleccionás una nueva, se mantiene la actual.</small>
+                    </div>
+                <?php endif; ?>
                 <input class="form-control" type="file" id="imagen" name="imagen" accept="image/jpeg, image/png, image/webp">
+            </div>
+
+            <div class="mb-3">
+                <label for="imagenes_extra" class="form-label">Fotos adicionales (dorso, esquinas, detalles):</label>
+                <input class="form-control" type="file" id="imagenes_extra" name="imagenes_extra[]" accept="image/jpeg, image/png, image/webp" multiple>
+                <small class="text-muted">Podés seleccionar varias fotos manteniendo presionada la tecla Ctrl.</small>
+
+                <?php if (!empty($imagenesExtra)): ?>
+                    <div class="mt-3">
+                        <label class="form-label d-block">Fotos adicionales actuales:</label>
+                        <div class="d-flex flex-wrap gap-3">
+                            <?php foreach ($imagenesExtra as $img): ?>
+                                <?php $rutaExtra = "assets/img/productos/" . htmlspecialchars($img['imagen']); ?>
+                                <div class="border rounded p-2 text-center bg-light" style="width: 110px;">
+                                    <?php if (file_exists($rutaExtra)): ?>
+                                        <img src="<?php echo $rutaExtra; ?>" 
+                                             alt="Foto extra" 
+                                             class="img-thumbnail mb-2" 
+                                             style="width: 85px; height: 85px; object-fit: cover;">
+                                    <?php else: ?>
+                                        <div class="text-muted small py-3">Sin archivo</div>
+                                    <?php endif; ?>
+
+                                    <a href="index.php?accion=admin_prod_borrar_img&id_img=<?php echo (int)$img['id']; ?>&id_prod=<?php echo (int)$producto['id']; ?>" 
+                                       class="btn btn-sm btn-danger w-100 py-0"
+                                       onclick="return confirm('¿Eliminar esta foto de la galería?');">
+                                        Borrar
+                                    </a>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                <?php endif; ?>
             </div>
 
             <div class="mt-3">
@@ -101,3 +134,8 @@ include __DIR__ . '/../../includes/head.php';
                 <a href="index.php?accion=admin_productos" class="btn btn-secondary">Cancelar</a>
             </div>
         </form>
+    </main>
+
+<?php 
+include __DIR__ . '/../../includes/footer.php'; 
+?>

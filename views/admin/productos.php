@@ -71,6 +71,11 @@ include __DIR__ . '/../../includes/head.php';
     <div class="mb-3">
         <label for="imagen" class="form-label">Imagen Principal:</label>
         <input class="form-control" type="file" id="imagen" name="imagen" accept="image/jpeg, image/png, image/webp">
+        <div class="mb-3">
+    <label for="imagenes_extra" class="form-label">Fotos adicionales (dorso, esquinas, detalles):</label>
+    <input class="form-control" type="file" id="imagenes_extra" name="imagenes_extra[]" accept="image/jpeg, image/png, image/webp" multiple>
+    <small class="text-muted">Podés seleccionar varias fotos manteniendo presionada la tecla Ctrl.</small>
+</div>
         <small class="text-muted">Si no elegís ninguna, usará default.jpg.</small>
     </div>
     <button type="submit" class="btn btn-primary w-100">Agregar Producto</button>
