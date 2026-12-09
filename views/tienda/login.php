@@ -31,6 +31,10 @@
                             <input type="password" name="pass" required style="width: 90%;">
                         </p>
                         <button type="submit">Ingresar</button>
+                        <div class="mt-2">
+    <a href="index.php?accion=recuperar_password" class="small">¿Olvidaste tu contraseña?</a>
+</div>
+
                     </form>
                 </div>
 

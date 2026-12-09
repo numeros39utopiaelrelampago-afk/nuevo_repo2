@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../models/Usuario.php';
+require_once __DIR__ . '/../includes/mailer.php';
 
 function mostrarLogin() {
     $error   = isset($_GET['error']) ? $_GET['error'] : '';
@@ -168,5 +169,82 @@ function verificarTokenCsrf() {
     if (empty($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $tokenRecibido)) {
         http_response_code(403);
         die("Error de seguridad (CSRF): Petición no autorizada. Recargá la página e intentá nuevamente.");
+    }
+}
+
+// 1. Muestra formulario para pedir el email
+function mostrarRecuperarPassword() {
+    $error   = $_GET['error'] ?? '';
+    $mensaje = $_GET['mensaje'] ?? '';
+    require_once __DIR__ . '/../views/tienda/recuperar_password.php';
+}
+
+// 2. Procesa el envío del email con el token
+function procesarRecuperarPassword() {
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        verificarTokenCsrf();
+        $email = isset($_POST['email']) ? trim($_POST['email']) : '';
+
+        if (empty($email)) {
+            header("Location: index.php?accion=recuperar_password&error=" . urlencode("Ingresá tu correo electrónico"));
+            exit;
+        }
+
+        $datosToken = generarTokenRecuperacion($email);
+
+        if ($datosToken) {
+            // Construir URL dinámica según tu dominio o localhost
+            $protocolo = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? "https" : "http";
+            $host      = $_SERVER['HTTP_HOST'];
+            $rutaBase  = dirname($_SERVER['PHP_SELF']);
+            $enlace    = $protocolo . "://" . $host . $rutaBase . "/index.php?accion=restablecer_password&token=" . $datosToken['token'];
+
+            enviarCorreoRecuperacion($email, $datosToken['nombre'], $enlace);
+        }
+
+        // Por seguridad, mostramos siempre el mismo mensaje aunque el email no exista en la BD
+        header("Location: index.php?accion=recuperar_password&mensaje=" . urlencode("Si el correo está registrado, te enviamos un enlace para restablecer tu contraseña."));
+        exit;
+    }
+}
+
+// 3. Muestra formulario de nueva contraseña (si el token es válido)
+function mostrarRestablecerPassword() {
+    $token = $_GET['token'] ?? '';
+    $error = $_GET['error'] ?? '';
+
+    $usuario = validarTokenRecuperacion($token);
+    if (!$usuario) {
+        header("Location: index.php?accion=login&error=" . urlencode("El enlace de recuperación es inválido o ya expiró."));
+        exit;
+    }
+
+    require_once __DIR__ . '/../views/tienda/restablecer_password.php';
+}
+
+// 4. Guarda la nueva contraseña
+function procesarRestablecerPassword() {
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        verificarTokenCsrf();
+        $token     = $_POST['token'] ?? '';
+        $passNueva = trim($_POST['pass_nueva'] ?? '');
+        $passConf  = trim($_POST['pass_confirmar'] ?? '');
+
+        if (strlen($passNueva) < 6) {
+            header("Location: index.php?accion=restablecer_password&token=" . urlencode($token) . "&error=" . urlencode("La contraseña debe tener al menos 6 caracteres."));
+            exit;
+        }
+
+        if ($passNueva !== $passConf) {
+            header("Location: index.php?accion=restablecer_password&token=" . urlencode($token) . "&error=" . urlencode("Las contraseñas no coinciden."));
+            exit;
+        }
+
+        if (restablecerPasswordConToken($token, $passNueva)) {
+            header("Location: index.php?accion=login&mensaje=" . urlencode("Contraseña actualizada. Ya podés iniciar sesión."));
+        } else {
+            header("Location: index.php?accion=login&error=" . urlencode("El enlace expiró o es inválido."));
+        }
+        exit;
     }
 }

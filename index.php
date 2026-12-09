@@ -27,6 +27,22 @@ switch ($accion) {
     case 'autenticar':
         procesarLogin();
         break;
+        case 'recuperar_password':
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        procesarRecuperarPassword();
+    } else {
+        mostrarRecuperarPassword();
+    }
+    break;
+
+case 'restablecer_password':
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        procesarRestablecerPassword();
+    } else {
+        mostrarRestablecerPassword();
+    }
+    break;
+
     case 'logout':
         cerrarSesion();
         break;
