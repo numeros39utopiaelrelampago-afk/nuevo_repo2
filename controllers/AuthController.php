@@ -13,26 +13,22 @@ function procesarLogin() {
     }
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        $nombre = trim($_POST['nombre']);
-        $pass   = trim($_POST['pass']);
+        verificarTokenCsrf();
+        $nombre = isset($_POST['nombre']) ? trim($_POST['nombre']) : '';
+        $pass   = isset($_POST['pass']) ? trim($_POST['pass']) : '';
 
         if (empty($nombre) || empty($pass)) {
-            header("Location: index.php?accion=login&error=Completa todos los campos");
+            header("Location: index.php?accion=login&error=" . urlencode("Completá todos los campos"));
             exit;
         }
 
         $usuario = obtenerUsuarioPorNombre($nombre);
 
-        $claveValida = false;
-        if ($usuario) {
-            if (password_verify($pass, $usuario['pass'])) {
-                $claveValida = true;
-            } elseif ($pass === $usuario['pass']) { 
-                $claveValida = true;
-            }
-        }
+        // Verificación estricta solo contra hash seguro
+        if ($usuario && password_verify($pass, $usuario['pass'])) {
+            // Previene ataques de Session Fixation regenerando el ID de cookie
+            session_regenerate_id(true);
 
-        if ($usuario && $claveValida) {
             $_SESSION['id_user'] = $usuario['id'];
             $_SESSION['nombre']  = $usuario['nombre'];
             $_SESSION['tipo']    = $usuario['tipo'];
@@ -44,7 +40,7 @@ function procesarLogin() {
             }
             exit;
         } else {
-            header("Location: index.php?accion=login&error=Usuario o contraseña incorrectos");
+            header("Location: index.php?accion=login&error=" . urlencode("Usuario o contraseña incorrectos"));
             exit;
         }
     }
@@ -52,6 +48,7 @@ function procesarLogin() {
 
 function procesarRegistro() {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        verificarTokenCsrf();
         $nombre = isset($_POST['nombre']) ? trim($_POST['nombre']) : '';
         $email  = isset($_POST['email']) ? trim($_POST['email']) : '';
         $pass   = isset($_POST['pass']) ? trim($_POST['pass']) : '';
@@ -131,6 +128,7 @@ function procesarGuardarPerfil() {
     }
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        verificarTokenCsrf();
         $id        = $_SESSION['id_user'];
         $nombre    = trim($_POST['nombre']);
         $apellido  = trim($_POST['apellido']);
@@ -147,5 +145,28 @@ function procesarGuardarPerfil() {
 
         header("Location: index.php?accion=mi_perfil&mensaje=Datos guardados correctamente");
         exit;
+    }
+}
+
+// Genera o devuelve el token CSRF actual de la sesión
+function obtenerTokenCsrf() {
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+    if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf_token'];
+}
+
+// Verifica que el token enviado por POST coincida con el de la sesión
+function verificarTokenCsrf() {
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+    $tokenRecibido = $_POST['csrf_token'] ?? '';
+    if (empty($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $tokenRecibido)) {
+        http_response_code(403);
+        die("Error de seguridad (CSRF): Petición no autorizada. Recargá la página e intentá nuevamente.");
     }
 }

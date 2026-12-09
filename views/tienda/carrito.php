@@ -42,7 +42,7 @@ include __DIR__ . '/../../includes/header.php';
     <?php if (isset($_SESSION['id_user'])): ?>
         <form id="form-compra" method="POST" action="index.php?accion=procesar_compra" onsubmit="return prepararEnvioCompra();">
             <input type="hidden" name="carrito_datos" id="input-carrito-datos" value="">
-
+            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(obtenerTokenCsrf()); ?>">
             <p>Comprador: <strong><?php echo htmlspecialchars($_SESSION['nombre']); ?></strong></p>
             <button type="submit" class="btn btn-success btn-lg">
                 Confirmar y Finalizar Compra

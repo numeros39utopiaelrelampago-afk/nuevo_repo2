@@ -14,8 +14,10 @@ include __DIR__ . '/../../includes/head.php';
     </div>
 <?php endif; ?>
         
-        <form method="POST" action="index.php?accion=admin_prod_editar&id=<?php echo $producto['id']; ?>" enctype="multipart/form-data" style="max-width: 500px;">
+    <form method="POST" action="index.php?accion=admin_prod_editar&id=<?php echo $producto['id']; ?>" enctype="multipart/form-data" style="max-width: 500px;">
     <input type="hidden" name="id" value="<?php echo htmlspecialchars($producto['id']); ?>">
+    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(obtenerTokenCsrf()); ?>">
+    
             <p>
                 <label>Nombre:</label><br>
                 <input type="text" name="nombre" value="<?php echo htmlspecialchars($producto['nombre']); ?>" required style="width: 100%;">

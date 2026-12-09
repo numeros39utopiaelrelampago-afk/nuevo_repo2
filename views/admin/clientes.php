@@ -19,6 +19,7 @@ include __DIR__ . '/../../includes/head.php';
             <div class="card shadow-sm border p-3">
                 <h4 class="mb-3">Alta de Nuevo Cliente</h4>
                 <form method="POST" action="index.php?accion=admin_cliente_crear">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(obtenerTokenCsrf()); ?>">
                     <div class="mb-2">
                         <label class="form-label fw-bold">Nombre de usuario:</label>
                         <input type="text" name="nombre" class="form-control" required>
@@ -66,10 +67,11 @@ include __DIR__ . '/../../includes/head.php';
                                     <td><?php echo htmlspecialchars($c['email']); ?></td>
                                     <td class="text-nowrap">
                                         <a href="index.php?accion=admin_cliente_editar&id=<?php echo $c['id']; ?>" class="btn btn-sm btn-primary">Modificar</a>  
-                                        <a href="index.php?accion=admin_cliente_eliminar&id=<?php echo $c['id']; ?>" 
-                                           class="btn btn-sm btn-danger text-white" 
-                                           style="background-color: #dc3545 !important;"
-                                           onclick="return confirm('¿Eliminar cliente?');">Baja</a>
+                                        <form method="POST" action="index.php?accion=admin_prod_eliminar" class="d-inline" onsubmit="return confirm('¿Dar de baja este producto?');">
+    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(obtenerTokenCsrf()); ?>">
+    <input type="hidden" name="id" value="<?php echo $p['id']; ?>">
+    <button type="submit" class="btn btn-sm btn-danger">Baja</button>
+</form>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>

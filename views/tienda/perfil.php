@@ -13,6 +13,7 @@ include __DIR__ . '/../../includes/header.php';
 <?php endif; ?>
 
 <form method="POST" action="index.php?accion=guardar_perfil" style="max-width: 650px;">
+    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(obtenerTokenCsrf()); ?>">
     
     <fieldset style="border: 1px solid #cbd5e1; padding: 20px; border-radius: 6px; margin-bottom: 25px;">
         <legend style="font-weight: bold; padding: 0 8px; color: #1e293b;">Datos Personales</legend>

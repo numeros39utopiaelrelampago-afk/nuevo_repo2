@@ -21,6 +21,7 @@
                 <div style="border: 1px solid #ccc; padding: 20px; width: 300px;">
                     <h3>Iniciar Sesión</h3>
                     <form method="POST" action="index.php?accion=autenticar">
+                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(obtenerTokenCsrf()); ?>">
                         <p>
                             <label>Usuario:</label><br>
                             <input type="text" name="nombre" required style="width: 90%;">
@@ -36,6 +37,7 @@
                 <div style="border: 1px solid #ccc; padding: 20px; width: 300px;">
                     <h3>Crear Cuenta Nueva</h3>
                     <form method="POST" action="index.php?accion=registro">
+                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(obtenerTokenCsrf()); ?>">
                         <p>
                             <label>Nombre de usuario:</label><br>
                             <input type="text" name="nombre" required style="width: 90%;">

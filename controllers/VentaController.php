@@ -8,6 +8,7 @@ function procesarCompra() {
     }
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        verificarTokenCsrf();
         $idUsuario = $_SESSION['id_user'];
         $datosJson = isset($_POST['carrito_datos']) ? $_POST['carrito_datos'] : '[]';
         $items = json_decode($datosJson, true);

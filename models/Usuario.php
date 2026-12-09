@@ -12,7 +12,7 @@ function obtenerUsuarioPorNombre($nombre) {
 function registrarUsuario($nombre, $pass, $email) {
     $conexion = obtenerConexion();
 
-    $sqlCheck = "SELECT id FROM usuarios WHERE nombre = :nombre LIMIT 1";
+    $sqlCheck = "SELECT id FROM usuarios WHERE nombre = :nombre OR email = :email LIMIT 1";
     $check = $conexion->prepare($sqlCheck);
     $check->execute([':nombre' => $nombre]);
     if ($check->fetch()) {
@@ -113,4 +113,66 @@ function obtenerClientesPaginadosAdmin($limite = 10, $offset = 0) {
     $stmt->bindValue(':offset', (int)$offset, PDO::PARAM_INT);
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+// Busca usuario por email y guarda un token con validez de 1 hora
+function generarTokenRecuperacion($email) {
+    $conexion = obtenerConexion();
+
+    $stmt = $conexion->prepare("SELECT id, nombre FROM usuarios WHERE email = :email LIMIT 1");
+    $stmt->execute([':email' => $email]);
+    $usuario = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$usuario) {
+        return false;
+    }
+
+    $token  = bin2hex(random_bytes(32)); // 64 caracteres hexadecimales
+    $expira = date('Y-m-d H:i:s', strtotime('+1 hour'));
+
+    $update = $conexion->prepare("UPDATE usuarios SET token_recuperacion = :token, token_expira = :expira WHERE id = :id");
+    $update->execute([
+        ':token'  => $token,
+        ':expira' => $expira,
+        ':id'     => $usuario['id']
+    ]);
+
+    return [
+        'nombre' => $usuario['nombre'],
+        'token'  => $token
+    ];
+}
+
+// Verifica que el token exista y no esté vencido
+function validarTokenRecuperacion($token) {
+    if (empty($token)) return false;
+
+    $conexion = obtenerConexion();
+    $sql = "SELECT id, nombre FROM usuarios 
+            WHERE token_recuperacion = :token 
+              AND token_expira > NOW() 
+            LIMIT 1";
+    $stmt = $conexion->prepare($sql);
+    $stmt->execute([':token' => $token]);
+    return $stmt->fetch(PDO::FETCH_ASSOC);
+}
+
+// Actualiza la contraseña con hash e invalida el token
+function restablecerPasswordConToken($token, $nuevaPass) {
+    $usuario = validarTokenRecuperacion($token);
+    if (!$usuario) {
+        return false;
+    }
+
+    $conexion = obtenerConexion();
+    $passHash = password_hash($nuevaPass, PASSWORD_DEFAULT);
+
+    $sql = "UPDATE usuarios 
+            SET pass = :pass, token_recuperacion = NULL, token_expira = NULL 
+            WHERE id = :id";
+    $stmt = $conexion->prepare($sql);
+    return $stmt->execute([
+        ':pass' => $passHash,
+        ':id'   => $usuario['id']
+    ]);
 }

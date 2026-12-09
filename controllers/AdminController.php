@@ -59,6 +59,7 @@ function listarClientesAdmin() {
 function crearClienteAdmin() {
     verificarEsAdmin();
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        verificarTokenCsrf();
         $nombre = isset($_POST['nombre']) ? trim($_POST['nombre']) : '';
         $email  = isset($_POST['email']) ? trim($_POST['email']) : '';
         $pass   = isset($_POST['pass']) ? trim($_POST['pass']) : '';
@@ -86,6 +87,7 @@ function editarClienteAdmin() {
     $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        verificarTokenCsrf();
         $nombre = trim($_POST['nombre']);
         $email  = trim($_POST['email']);
         actualizarCliente($id, $nombre, $email);
@@ -149,6 +151,7 @@ function crearProductoAdmin() {
     verificarEsAdmin();
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        verificarTokenCsrf();
         $nombre      = isset($_POST['nombre']) ? trim($_POST['nombre']) : '';
         $precio      = isset($_POST['precio']) ? floatval($_POST['precio']) : 0.0;
         $stock       = isset($_POST['stock']) ? intval($_POST['stock']) : 0;
@@ -201,6 +204,7 @@ function modificarProductoAdmin() {
     verificarEsAdmin();
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        verificarTokenCsrf();
         $id          = isset($_POST['id']) ? intval($_POST['id']) : 0;
         $nombre      = isset($_POST['nombre']) ? trim($_POST['nombre']) : '';
         $precio      = isset($_POST['precio']) ? floatval($_POST['precio']) : 0.0;
@@ -299,13 +303,23 @@ function editarProductoAdmin() {
 // Baja
 function borrarProductoAdmin() {
     verificarEsAdmin();
-    $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
-    if ($id > 0) {
-        eliminarProducto($id);
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        verificarTokenCsrf();
+
+        $id = isset($_POST['id']) ? intval($_POST['id']) : 0;
+        if ($id > 0) {
+            eliminarProducto($id);
+        }
+        header("Location: index.php?accion=admin_productos&mensaje=" . urlencode("Producto dado de baja con éxito"));
+        exit;
     }
-    header("Location: index.php?accion=admin_productos&mensaje=Producto dado de baja con éxito");
+
+    // Si entran por GET sin enviar el formulario, redirige al listado sin hacer nada
+    header("Location: index.php?accion=admin_productos");
     exit;
 }
+
 
 function procesarSubidaImagen($nombreInput = 'imagen') {
     if (!isset($_FILES[$nombreInput]) || $_FILES[$nombreInput]['error'] === UPLOAD_ERR_NO_FILE) {
