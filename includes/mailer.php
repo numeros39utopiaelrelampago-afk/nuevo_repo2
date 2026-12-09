@@ -14,14 +14,14 @@ function enviarCorreoRecuperacion($destinatarioEmail, $nombreUsuario, $enlaceRec
         $mail->isSMTP();
         $mail->Host       = 'smtp.gmail.com';
         $mail->SMTPAuth   = true;
-        $mail->Username   = 'tu_correo_tienda@gmail.com';
-        $mail->Password   = 'tu_clave_de_aplicacion_16_letras';
+        $mail->Username   = 'numeros39utopiaelrelampago@gmail.com';
+        $mail->Password   = 'eshlibgufsvtwzms';
         $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
         $mail->Port       = 587;
         $mail->CharSet    = 'UTF-8';
 
         // Remitente y destinatario
-        $mail->setFrom('tu_correo_tienda@gmail.com', 'Store of Ragnarok');
+        $mail->setFrom('numeros39utopiaelrelampago@gmail.com', 'Store of Ragnarok');
         $mail->addAddress($destinatarioEmail, $nombreUsuario);
 
         // Contenido del mail
