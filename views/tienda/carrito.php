@@ -6,6 +6,12 @@ include __DIR__ . '/../../includes/header.php';
 
 <h2>Mi Carrito de Compras</h2>
 
+<?php if (!empty($_GET['error'])): ?>
+    <div class="alert alert-danger">
+        <?php echo htmlspecialchars($_GET['error']); ?>
+    </div>
+<?php endif; ?>
+
 <table id="tabla-carrito" class="table table-striped table-hover border">
     <thead class="table-dark">
         <tr>
@@ -61,11 +67,19 @@ include __DIR__ . '/../../includes/header.php';
 <script>
 function prepararEnvioCompra() {
     var carrito = obtenerCarritoStorage();
-    if (!carrito || carrito.length === 0) {
-        alert("Tu carrito está vacío.");
+    if (carrito.length === 0) {
+        alert("El carrito está vacío.");
         return false;
     }
-    document.getElementById("input-carrito-datos").value = JSON.stringify(carrito);
+
+    var payloadSeguro = carrito.map(function(item) {
+        return {
+            id: item.id,
+            cantidad: item.cantidad
+        };
+    });
+
+    document.getElementById("input-carrito-datos").value = JSON.stringify(payloadSeguro);
     return true;
 }
 </script>

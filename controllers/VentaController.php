@@ -9,18 +9,19 @@ function procesarCompra() {
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         verificarTokenCsrf();
-        $idUsuario = $_SESSION['id_user'];
+        $idUsuario = intval($_SESSION['id_user']);
         $datosJson = isset($_POST['carrito_datos']) ? $_POST['carrito_datos'] : '[]';
-        $items = json_decode($datosJson, true);
+        $items     = json_decode($datosJson, true);
 
         if (empty($items) || !is_array($items)) {
-            header("Location: index.php?accion=carrito&error=El carrito está vacío");
+            header("Location: index.php?accion=carrito&error=" . urlencode("El carrito está vacío"));
             exit;
         }
 
-        $idVenta = registrarVentaCompleta($idUsuario, $items);
+        try {
+            // Intentamos registrar la venta (si falla stock o activo=0, salta directo al catch)
+            $idVenta = registrarVentaCompleta($idUsuario, $items);
 
-        if ($idVenta) {
             $claveStorage = 'carrito_' . $idUsuario;
             echo "<!DOCTYPE html>
             <html lang='es'>
@@ -34,12 +35,19 @@ function procesarCompra() {
             </body>
             </html>";
             exit;
-        } else {
-            header("Location: index.php?accion=carrito&error=Hubo un problema al procesar la compra o no hay stock disponible");
+
+        } catch (Exception $e) {
+            // Captura el mensaje exacto lanzado por registrarVentaCompleta()
+            header("Location: index.php?accion=carrito&error=" . urlencode($e->getMessage()));
             exit;
         }
     }
+
+    // Si alguien intenta entrar a procesar_compra por URL (GET), lo devolvemos al carrito
+    header("Location: index.php?accion=carrito");
+    exit;
 }
+
 
 function mostrarMisPedidos() {
     if (!isset($_SESSION['id_user'])) {

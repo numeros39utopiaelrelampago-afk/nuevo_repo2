@@ -229,8 +229,14 @@ function renderizarTablaCarrito() {
         elementoTotal.textContent = total.toFixed(2);
     }
 
-    if (inputCarritoJson) {
-        inputCarritoJson.value = JSON.stringify(carrito);
+        if (inputCarritoJson) {
+        var payloadSeguro = carrito.map(function(item) {
+            return {
+                id: item.id,
+                cantidad: item.cantidad
+            };
+        });
+        inputCarritoJson.value = JSON.stringify(payloadSeguro);
     }
 }
 
