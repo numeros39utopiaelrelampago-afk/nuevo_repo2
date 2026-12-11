@@ -107,8 +107,19 @@ case 'restablecer_password':
     case 'admin_prod_borrar_img':
         borrarImagenSecundariaAdmin();
         break;
+    case 'mp_retorno':
+    procesarRetornoMercadoPago();
+    break;
+
+    case 'mp_webhook':
+    procesarWebhookMercadoPago();
+    break;
+
+    case 'admin_venta_estado':
+    actualizarEstadoVentaAdmin();
+    break;
 
     default:
-        mostrarCatalogo();
-        break;
+    mostrarCatalogo();
+    break;
 }

@@ -10,13 +10,13 @@ include __DIR__ . '/../../includes/header.php';
    shadow-sm">
     <div class="carousel-item active" data-bs-interval="4000">
         <a href="listado.php?categoria[]=2&categoria[]=3&categoria[]=5">
-            <img src="/../assets/img/banner1.jpg" class="d-block w-100 object-fit-cover" style="height: 200px;" alt="Cartas sueltas">
+            <img src="assets/img/banner1.jpg" class="d-block w-100 object-fit-cover" style="height: 200px;" alt="Cartas sueltas">
         </a> 
     </div>
 
     <div class="carousel-item" data-bs-interval="4000">
         <a href="listado.php?categoria[]=1&categoria[]=4&categoria[]=6&categoria[]=7">
-            <img src="/../assets/img/banner2.jpg" class="d-block w-100 object-fit-cover" style="height: 200px;" alt="Accesorios">
+            <img src="assets/img/banner2.jpg" class="d-block w-100 object-fit-cover" style="height: 200px;" alt="Accesorios">
         </a>
     </div>
 </div>

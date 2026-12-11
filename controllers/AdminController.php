@@ -396,3 +396,20 @@ function borrarImagenSecundariaAdmin() {
     header("Location: index.php?accion=admin_prod_editar&id={$idProducto}&error=No se pudo eliminar la foto");
     exit;
 }
+
+function actualizarEstadoVentaAdmin() {
+    verificarEsAdmin();
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        verificarTokenCsrf();
+        $idVenta     = isset($_POST['id_venta']) ? intval($_POST['id_venta']) : 0;
+        $nuevoEstado = $_POST['estado'] ?? '';
+
+        if ($idVenta > 0 && cambiarEstadoLogisticoVenta($idVenta, $nuevoEstado)) {
+            header("Location: index.php?accion=admin_ventas&mensaje=" . urlencode("Estado del pedido #{$idVenta} actualizado."));
+        } else {
+            header("Location: index.php?accion=admin_ventas&error=" . urlencode("No se pudo actualizar el estado."));
+        }
+        exit;
+    }
+}

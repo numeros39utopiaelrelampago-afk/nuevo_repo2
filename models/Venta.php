@@ -6,7 +6,7 @@ function registrarVentaCompleta($idUsuario, $itemsCarrito) {
 
     if (empty($itemsCarrito) || !is_array($itemsCarrito)) {
         throw new Exception("El carrito está vacío o tiene un formato inválido.");
-    }
+    } 
 
     try {
         $conexion->beginTransaction();
@@ -46,13 +46,13 @@ function registrarVentaCompleta($idUsuario, $itemsCarrito) {
 
             $itemsVerificados[] = [
                 'id_prod'  => $idProd,
+                'nombre'   => $prodBd['nombre'],
                 'cantidad' => $cantidad,
                 'precio'   => $precioReal
             ];
-        }
+        } 
 
-        // Insertar cabecera de venta
-        $stmtVenta = $conexion->prepare("INSERT INTO ventas (id_user, total, fecha) VALUES (:id_user, :total, NOW())");
+        $stmtVenta = $conexion->prepare("INSERT INTO ventas (id_user, total, fecha, estado) VALUES (:id_user, :total, NOW(), 'pendiente_pago')");
         $stmtVenta->execute([
             ':id_user' => $idUsuario,
             ':total'   => $totalGeneral
@@ -79,7 +79,12 @@ function registrarVentaCompleta($idUsuario, $itemsCarrito) {
         }
 
         $conexion->commit();
-        return $idVenta;
+
+        // Devuelve ambos datos para crear la preferencia de Mercado Pago
+        return [
+            'id_venta' => $idVenta,
+            'items'    => $itemsVerificados
+        ];
 
     } catch (Exception $e) {
         if ($conexion->inTransaction()) {
@@ -92,7 +97,7 @@ function registrarVentaCompleta($idUsuario, $itemsCarrito) {
 
 function obtenerTodasLasVentas() {
     $conexion = obtenerConexion();
-    $sql = "SELECT v.id_ventas, v.fecha, v.total, u.nombre AS cliente, u.email
+    $sql = "SELECT v.id_ventas, v.fecha, v.total, v.estado, u.nombre AS cliente, u.email
             FROM ventas v
             JOIN usuarios u ON v.id_user = u.id
             ORDER BY v.id_ventas DESC";
@@ -124,11 +129,7 @@ function obtenerDetalleItemsVenta($idVenta) {
 
 function obtenerVentasPorCliente($idUser) {
     $conexion = obtenerConexion();
-    $sql = "SELECT id_ventas, fecha, total 
-            FROM ventas 
-            WHERE id_user = :id_user 
-            ORDER BY id_ventas DESC";
-    $stmt = $conexion->prepare($sql);
+    $stmt = $conexion->prepare("SELECT id_ventas, fecha, total, estado FROM ventas WHERE id_user = :id_user ORDER BY fecha DESC");
     $stmt->execute([':id_user' => $idUser]);
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
@@ -146,4 +147,89 @@ function obtenerVentaClientePorId($idVenta, $idUser) {
     ]);
     return $stmt->fetch(PDO::FETCH_ASSOC);
 }
+
+function guardarPreferenciaVenta($idVenta, $preferenceId) {
+    $conexion = obtenerConexion();
+    $stmt = $conexion->prepare("UPDATE ventas SET mp_preference_id = :pref WHERE id_ventas = :id");
+    return $stmt->execute([':pref' => $preferenceId, ':id' => $idVenta]);
+}
+
+function actualizarEstadoPagoVenta($idVenta, $nuevoEstado, $mpPaymentId = null) {
+    $conexion = obtenerConexion();
+    $stmt = $conexion->prepare("UPDATE ventas SET estado = :estado, mp_payment_id = :mp_id WHERE id_ventas = :id");
+    return $stmt->execute([
+        ':estado' => $nuevoEstado,
+        ':mp_id'  => $mpPaymentId,
+        ':id'     => $idVenta
+    ]);
+}
+
+/**
+ * Marca una venta como cancelada y devuelve el stock de sus ítems (solo si no estaba cancelada ya)
+ */
+function cancelarVentaYDevolverStock($idVenta) {
+    $conexion = obtenerConexion();
+
+    try {
+        $conexion->beginTransaction();
+
+        // Bloqueamos la venta para evitar devolver stock dos veces si llegan dos notificaciones juntas
+        $stmtVenta = $conexion->prepare("SELECT estado FROM ventas WHERE id_ventas = :id FOR UPDATE");
+        $stmtVenta->execute([':id' => $idVenta]);
+        $venta = $stmtVenta->fetch(PDO::FETCH_ASSOC);
+
+        if (!$venta || $venta['estado'] === 'cancelado') {
+            $conexion->rollBack();
+            return false;
+        }
+
+        // Obtenemos los ítems de esa venta
+        $stmtItems = $conexion->prepare("SELECT id_prod, cantidad FROM items WHERE id_venta = :id");
+        $stmtItems->execute([':id' => $idVenta]);
+        $items = $stmtItems->fetchAll(PDO::FETCH_ASSOC);
+
+        // Sumamos nuevamente el stock a cada producto
+        $stmtDevolver = $conexion->prepare("UPDATE productos SET stock = stock + :cant WHERE id = :id_prod");
+        foreach ($items as $item) {
+            $stmtDevolver->execute([
+                ':cant'    => intval($item['cantidad']),
+                ':id_prod' => intval($item['id_prod'])
+            ]);
+        }
+
+        // Cambiamos el estado a cancelado
+        $stmtUpd = $conexion->prepare("UPDATE ventas SET estado = 'cancelado' WHERE id_ventas = :id");
+        $stmtUpd->execute([':id' => $idVenta]);
+
+        $conexion->commit();
+        return true;
+    } catch (Exception $e) {
+        if ($conexion->inTransaction()) {
+            $conexion->rollBack();
+        }
+        return false;
+    }
+}
+
+/**
+ * Permite al administrador actualizar el estado logístico (pagado, preparando, enviado, cancelado)
+ */
+function cambiarEstadoLogisticoVenta($idVenta, $nuevoEstado) {
+    $estadosPermitidos = ['pendiente_pago', 'pagado', 'preparando', 'enviado', 'cancelado'];
+    if (!in_array($nuevoEstado, $estadosPermitidos, true)) {
+        return false;
+    }
+
+    if ($nuevoEstado === 'cancelado') {
+        return cancelarVentaYDevolverStock($idVenta);
+    }
+
+    $conexion = obtenerConexion();
+    $stmt = $conexion->prepare("UPDATE ventas SET estado = :estado WHERE id_ventas = :id");
+    return $stmt->execute([
+        ':estado' => $nuevoEstado,
+        ':id'     => intval($idVenta)
+    ]);
+}
+
 ?>
