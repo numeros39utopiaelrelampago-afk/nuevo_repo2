@@ -214,7 +214,7 @@ function cancelarVentaYDevolverStock($idVenta) {
 /**
  * Permite al administrador actualizar el estado logístico (pagado, preparando, enviado, cancelado)
  */
-function cambiarEstadoLogisticoVenta($idVenta, $nuevoEstado) {
+function cambiarEstadoLogisticoVenta($idVenta, $nuevoEstado, $empresaEnvio = null, $codigoSeguimiento = null) {
     $estadosPermitidos = ['pendiente_pago', 'pagado', 'preparando', 'enviado', 'cancelado'];
     if (!in_array($nuevoEstado, $estadosPermitidos, true)) {
         return false;
@@ -225,11 +225,29 @@ function cambiarEstadoLogisticoVenta($idVenta, $nuevoEstado) {
     }
 
     $conexion = obtenerConexion();
-    $stmt = $conexion->prepare("UPDATE ventas SET estado = :estado WHERE id_ventas = :id");
+    $stmt = $conexion->prepare("UPDATE ventas 
+                                SET estado = :estado, 
+                                    empresa_envio = :empresa, 
+                                    codigo_seguimiento = :codigo 
+                                WHERE id_ventas = :id");
     return $stmt->execute([
-        ':estado' => $nuevoEstado,
-        ':id'     => intval($idVenta)
+        ':estado'  => $nuevoEstado,
+        ':empresa' => !empty(trim((string)$empresaEnvio)) ? trim($empresaEnvio) : null,
+        ':codigo'  => !empty(trim((string)$codigoSeguimiento)) ? trim($codigoSeguimiento) : null,
+        ':id'      => intval($idVenta)
     ]);
+}
+
+function obtenerDatosCorreoVenta($idVenta) {
+    $conexion = obtenerConexion();
+    $sql = "SELECT v.id_ventas, v.total, v.estado, v.empresa_envio, v.codigo_seguimiento,
+                   u.nombre AS cliente_nombre, u.email AS cliente_email
+            FROM ventas v
+            INNER JOIN usuarios u ON v.id_user = u.id
+            WHERE v.id_ventas = :id";
+    $stmt = $conexion->prepare($sql);
+    $stmt->execute([':id' => intval($idVenta)]);
+    return $stmt->fetch(PDO::FETCH_ASSOC);
 }
 
 ?>

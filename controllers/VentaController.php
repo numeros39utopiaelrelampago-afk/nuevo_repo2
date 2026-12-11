@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../models/Venta.php';
 require_once __DIR__ . '/../includes/mercadopago.php';
+require_once __DIR__ . '/../includes/mailer.php';
 
 function procesarCompra() {
     if (!isset($_SESSION['id_user'])) {
@@ -104,16 +105,35 @@ function procesarRetornoMercadoPago() {
         exit;
     }
 
-    // Si Mercado Pago envió un payment_id real (distinto de 'null'), lo verificamos contra su API
     if (!empty($paymentId) && $paymentId !== 'null') {
         $pago = consultarPagoMercadoPago($paymentId);
 
         if ($pago && isset($pago['external_reference']) && intval($pago['external_reference']) === $idVenta) {
             if ($pago['status'] === 'approved') {
-                actualizarEstadoPagoVenta($idVenta, 'pagado', $paymentId);
+                // Consultamos antes de actualizar para evitar enviar el correo dos veces
+                $datosVenta = obtenerDatosCorreoVenta($idVenta);
+
+                if ($datosVenta && $datosVenta['estado'] !== 'pagado') {
+                    actualizarEstadoPagoVenta($idVenta, 'pagado', $paymentId);
+
+                    $asunto = "Pago confirmado - Pedido #{$idVenta} en Store of Ragnarok";
+                    $cuerpo = "
+                        <h2>¡Gracias por tu compra, " . htmlspecialchars($datosVenta['cliente_nombre']) . "!</h2>
+                        <p>Tu pago por el pedido <strong>#{$idVenta}</strong> fue acreditado correctamente.</p>
+                        <p><strong>Total abonado:</strong> $" . number_format($datosVenta['total'], 2) . "</p>
+                        <p>Ya estamos preparando tus cartas y accesorios. Te avisaremos por este medio cuando despachemos el paquete.</p>
+                    ";
+
+                    enviarCorreoTransaccional($datosVenta['cliente_email'], $datosVenta['cliente_nombre'], $asunto, $cuerpo);
+                } else {
+                    // Si ya figuraba pagada (por ejemplo, si el webhook llegó antes), aseguramos el payment_id
+                    actualizarEstadoPagoVenta($idVenta, 'pagado', $paymentId);
+                }
+
                 $_SESSION['flash_mensaje'] = "¡Pago acreditado! Tu pedido #{$idVenta} ya está confirmado.";
                 header("Location: index.php?accion=mis_pedidos");
                 exit;
+
             } elseif (in_array($pago['status'], ['rejected', 'cancelled'], true)) {
                 cancelarVentaYDevolverStock($idVenta);
                 $_SESSION['flash_error'] = "El pago del pedido #{$idVenta} fue rechazado y la orden fue cancelada.";
@@ -123,7 +143,6 @@ function procesarRetornoMercadoPago() {
         }
     }
 
-    // Si quedó pendiente (ej. Rapipago/Pago Fácil) o el usuario volvió sin completar el pago
     $_SESSION['flash_mensaje'] = "Tu pedido #{$idVenta} está registrado y aguarda confirmación de pago.";
     header("Location: index.php?accion=mis_pedidos");
     exit;
@@ -133,7 +152,6 @@ function procesarRetornoMercadoPago() {
  * 2. Webhook servidor-a-servidor: Mercado Pago avisa por POST cuando cambia un pago
  */
 function procesarWebhookMercadoPago() {
-    // Mercado Pago puede enviar parámetros por query string (?data.id=...&type=payment) o en el cuerpo JSON
     $bodyCrudo = file_get_contents('php://input');
     $data      = json_decode($bodyCrudo, true);
 
@@ -144,18 +162,31 @@ function procesarWebhookMercadoPago() {
         $pago = consultarPagoMercadoPago($paymentId);
 
         if ($pago && !empty($pago['external_reference'])) {
-            $idVenta = intval($pago['external_reference']);
+            $idVenta  = intval($pago['external_reference']);
             $estadoMP = $pago['status'] ?? '';
 
             if ($estadoMP === 'approved') {
-                actualizarEstadoPagoVenta($idVenta, 'pagado', $paymentId);
+                $datosVenta = obtenerDatosCorreoVenta($idVenta);
+
+                if ($datosVenta && $datosVenta['estado'] !== 'pagado') {
+                    actualizarEstadoPagoVenta($idVenta, 'pagado', $paymentId);
+
+                    $asunto = "Pago confirmado - Pedido #{$idVenta} en Store of Ragnarok";
+                    $cuerpo = "
+                        <h2>¡Gracias por tu compra, " . htmlspecialchars($datosVenta['cliente_nombre']) . "!</h2>
+                        <p>Tu pago por el pedido <strong>#{$idVenta}</strong> fue acreditado correctamente.</p>
+                        <p><strong>Total abonado:</strong> $" . number_format($datosVenta['total'], 2) . "</p>
+                        <p>Estoy preparando tu pedido. Te avisaré por este mail cuando lleve el paquete al correo.</p>
+                    ";
+
+                    enviarCorreoTransaccional($datosVenta['cliente_email'], $datosVenta['cliente_nombre'], $asunto, $cuerpo);
+                }
             } elseif (in_array($estadoMP, ['rejected', 'cancelled'], true)) {
                 cancelarVentaYDevolverStock($idVenta);
             }
         }
     }
 
-    // Respondemos siempre 200 OK para que Mercado Pago no reintente infinitamente
     http_response_code(200);
     echo "OK";
     exit;

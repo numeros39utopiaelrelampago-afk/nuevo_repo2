@@ -41,3 +41,34 @@ function enviarCorreoRecuperacion($destinatarioEmail, $nombreUsuario, $enlaceRec
         return false;
     }
 }
+
+function enviarCorreoTransaccional($destinatarioEmail, $destinatarioNombre, $asunto, $cuerpoHtml) {
+    $mail = new PHPMailer(true);
+
+    try {
+        // Configuración SMTP (mismos datos que ya usás en recuperación de contraseña)
+        $mail->isSMTP();
+        $mail->Host       = 'smtp.gmail.com'; // Tu host SMTP actual
+        $mail->SMTPAuth   = true;
+        $mail->Username   = 'numeros39utopiaelrelampago@gmail.com';
+        $mail->Password   = 'eshlibgufsvtwzms';
+        $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+        $mail->Port       = 587;
+        $mail->CharSet    = 'UTF-8';
+
+        $mail->setFrom('tu_correo@gmail.com', 'Store of Ragnarok');
+        $mail->addAddress($destinatarioEmail, $destinatarioNombre);
+
+        $mail->isHTML(true);
+        $mail->Subject = $asunto;
+        $mail->Body    = $cuerpoHtml;
+
+        $mail->send();
+        return true;
+    } catch (Exception $e) {
+        // Registramos el error en el log interno sin detener la ejecución de la tienda
+        error_log("Error enviando correo a {$destinatarioEmail}: " . $mail->ErrorInfo);
+        return false;
+    }
+}
+

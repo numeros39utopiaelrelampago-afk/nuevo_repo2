@@ -44,19 +44,29 @@ include __DIR__ . '/../../includes/head.php';
                         <td>$<?php echo number_format($v['total'], 2); ?></td>
                         <td>
                             <?php echo renderizarBadgeEstadoVenta($estadoActual); ?>
-                            <form method="POST" action="index.php?accion=admin_venta_estado" class="d-flex gap-1 mt-1">
-                                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(obtenerTokenCsrf()); ?>">
-                                <input type="hidden" name="id_venta" value="<?php echo $v['id_ventas']; ?>">
-                                <select name="estado" class="form-select form-select-sm" style="width: auto;">
-                                    <option value="pendiente_pago" <?php echo ($estadoActual === 'pendiente_pago') ? 'selected' : ''; ?>>Pendiente</option>
-                                    <option value="pagado" <?php echo ($estadoActual === 'pagado') ? 'selected' : ''; ?>>Pagado</option>
-                                    <option value="preparando" <?php echo ($estadoActual === 'preparando') ? 'selected' : ''; ?>>Preparando</option>
-                                    <option value="enviado" <?php echo ($estadoActual === 'enviado') ? 'selected' : ''; ?>>Enviado</option>
-                                    <option value="cancelado" <?php echo ($estadoActual === 'cancelado') ? 'selected' : ''; ?>>Cancelado</option>
-                                </select>
-                                <button type="submit" class="btn btn-sm btn-outline-dark">Guardar</button>
-                            </form>
-                        </td>
+                            <form method="POST" action="index.php?accion=admin_venta_estado" class="d-flex flex-column gap-1 mt-1">
+    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(obtenerTokenCsrf()); ?>">
+    <input type="hidden" name="id_venta" value="<?php echo $v['id_ventas']; ?>">
+
+    <div class="d-flex gap-1">
+        <select name="estado" class="form-select form-select-sm" style="width: auto;">
+            <option value="pendiente_pago" <?php echo ($estadoActual === 'pendiente_pago') ? 'selected' : ''; ?>>Pendiente</option>
+            <option value="pagado" <?php echo ($estadoActual === 'pagado') ? 'selected' : ''; ?>>Pagado</option>
+            <option value="preparando" <?php echo ($estadoActual === 'preparando') ? 'selected' : ''; ?>>Preparando</option>
+            <option value="enviado" <?php echo ($estadoActual === 'enviado') ? 'selected' : ''; ?>>Enviado</option>
+            <option value="cancelado" <?php echo ($estadoActual === 'cancelado') ? 'selected' : ''; ?>>Cancelado</option>
+        </select>
+        <button type="submit" class="btn btn-sm btn-outline-dark">Guardar</button>
+    </div>
+
+    <div class="d-flex gap-1">
+        <input type="text" name="empresa_envio" class="form-control form-control-sm" 
+               placeholder="Correo (ej. Andreani)" value="<?php echo htmlspecialchars($v['empresa_envio'] ?? ''); ?>">
+        <input type="text" name="codigo_seguimiento" class="form-control form-control-sm" 
+               placeholder="N° Seguimiento" value="<?php echo htmlspecialchars($v['codigo_seguimiento'] ?? ''); ?>">
+    </div>
+</form>
+</td>
                         <td>
                             <a href="index.php?accion=admin_factura&id=<?php echo $v['id_ventas']; ?>" class="btn btn-sm btn-primary">
                                 Ver Factura 📄
