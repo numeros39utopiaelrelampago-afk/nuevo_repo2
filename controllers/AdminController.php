@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../models/Producto.php';
 require_once __DIR__ . '/../models/Usuario.php';
 require_once __DIR__ . '/../models/Venta.php';
+require_once __DIR__ . '/../includes/mailer.php';
 
 // ==========================================
 // SECCIÓN: VENTAS Y FACTURAS
@@ -402,10 +403,33 @@ function actualizarEstadoVentaAdmin() {
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         verificarTokenCsrf();
-        $idVenta     = isset($_POST['id_venta']) ? intval($_POST['id_venta']) : 0;
-        $nuevoEstado = $_POST['estado'] ?? '';
+        $idVenta           = isset($_POST['id_venta']) ? intval($_POST['id_venta']) : 0;
+        $nuevoEstado       = $_POST['estado'] ?? '';
+        $empresaEnvio      = $_POST['empresa_envio'] ?? '';
+        $codigoSeguimiento = $_POST['codigo_seguimiento'] ?? '';
 
-        if ($idVenta > 0 && cambiarEstadoLogisticoVenta($idVenta, $nuevoEstado)) {
+        $datosPrevios = obtenerDatosCorreoVenta($idVenta);
+
+        if ($idVenta > 0 && cambiarEstadoLogisticoVenta($idVenta, $nuevoEstado, $empresaEnvio, $codigoSeguimiento)) {
+            // Si pasó a 'enviado' y antes no estaba en ese estado, notificamos al cliente
+            if ($nuevoEstado === 'enviado' && $datosPrevios && $datosPrevios['estado'] !== 'enviado') {
+                $transporte = !empty(trim($empresaEnvio)) ? htmlspecialchars(trim($empresaEnvio)) : 'Correo';
+                $tracking   = !empty(trim($codigoSeguimiento)) ? htmlspecialchars(trim($codigoSeguimiento)) : 'Sin código asignado';
+
+                $asunto = "¡Tu pedido #{$idVenta} fue despachado! - Store of Ragnarok";
+                $cuerpo = "
+                    <h2>¡Tu paquete ya está en camino, " . htmlspecialchars($datosPrevios['cliente_nombre']) . "!</h2>
+                    <p>Despachamos tu pedido <strong>#{$idVenta}</strong>.</p>
+                    <ul>
+                        <li><strong>Empresa de envío:</strong> {$transporte}</li>
+                        <li><strong>Código de seguimiento:</strong> {$tracking}</li>
+                    </ul>
+                    <p>Podés ver el estado actualizado en cualquier momento desde la sección <em>Mis Pedidos</em> de nuestra tienda.</p>
+                ";
+
+                enviarCorreoTransaccional($datosPrevios['cliente_email'], $datosPrevios['cliente_nombre'], $asunto, $cuerpo);
+            }
+
             header("Location: index.php?accion=admin_ventas&mensaje=" . urlencode("Estado del pedido #{$idVenta} actualizado."));
         } else {
             header("Location: index.php?accion=admin_ventas&error=" . urlencode("No se pudo actualizar el estado."));
