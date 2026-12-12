@@ -1,11 +1,8 @@
 <?php
-// Reemplazá con tu Access Token de PRUEBA (TEST-...) desde Tus Integraciones en Mercado Pago Developers
-define('MP_ACCESS_TOKEN', 'APP_USR-1349700581972186-121017-ab29199e02b8d105c0861d6a241d6055-3924159878');
+require_once __DIR__ . '/../config/config.php';
 
-/**
- * Crea una preferencia de pago en Mercado Pago Checkout Pro y devuelve el init_point (URL de pago)
- */
-function crearPreferenciaMercadoPago($idVenta, $itemsVerificados, $urlBase) {
+function crearPreferenciaMercadoPago($idVenta, $itemsVerificados, $clienteEmail) {
+    // 1. CONSERVAR ESTE BLOQUE: Convierte los productos al formato de Mercado Pago
     $itemsMP = [];
     foreach ($itemsVerificados as $item) {
         $itemsMP[] = [
@@ -17,19 +14,25 @@ function crearPreferenciaMercadoPago($idVenta, $itemsVerificados, $urlBase) {
         ];
     }
 
+    // 2. Armar el payload usando URL_BASE y $itemsMP
     $payload = [
         "items" => $itemsMP,
-        // Vinculamos la preferencia con el ID exacto de nuestra tabla 'ventas'
-        "external_reference" => (string)$idVenta,
-        "back_urls" => [
-            "success" => $urlBase . "/index.php?accion=mp_retorno&status=approved",
-            "failure" => $urlBase . "/index.php?accion=mp_retorno&status=failure",
-            "pending" => $urlBase . "/index.php?accion=mp_retorno&status=pending"
+        "payer" => [
+            "email" => $clienteEmail
         ],
-        // "auto_return" => "approved", //descomentar al subir la pagina a un servidor
-        // URL pública donde Mercado Pago avisará por POST cuando se acredite el pago
-        "notification_url" => $urlBase . "/index.php?accion=mp_webhook"
+        "back_urls" => [
+            "success" => URL_BASE . "/index.php?accion=mp_retorno",
+            "failure" => URL_BASE . "/index.php?accion=mp_retorno",
+            "pending" => URL_BASE . "/index.php?accion=mp_retorno"
+        ],
+        "external_reference" => (string)$idVenta,
+        "notification_url"   => URL_BASE . "/index.php?accion=mp_webhook"
     ];
+
+    // 3. Activar auto_return solo cuando MP_AUTO_RETURN sea true en config.php
+    if (defined('MP_AUTO_RETURN') && MP_AUTO_RETURN === true) {
+        $payload["auto_return"] = "approved";
+    }
 
     $ch = curl_init("https://api.mercadopago.com/checkout/preferences");
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);

@@ -1,4 +1,5 @@
 <?php 
+
 $tituloPagina = "Detalle";
 include __DIR__ . '/../../includes/head.php';
 include __DIR__ . '/../../includes/header.php';
@@ -96,4 +97,5 @@ function cambiarImagenDetalle(miniatura) {
 
 <?php 
 include __DIR__ . '/../../includes/footer.php'; 
+
 ?>

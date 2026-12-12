@@ -1,6 +1,7 @@
 # Variables de entorno y credenciales
 .env
 conexion_local.php
+config/config.php
 
 # Archivos del sistema y editores
 Thumbs.db
@@ -8,5 +9,5 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Mantener el backup de la BD
+# Excepciones (archivos que SÍ se suben)
 !database/miweb.sql

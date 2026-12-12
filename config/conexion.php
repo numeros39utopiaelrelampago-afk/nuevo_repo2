@@ -1,20 +1,15 @@
 <?php
 
-function obtenerConexion() {
-    $host = "127.0.0.1";
-    $dbname = "e-commerce";
-    $user = "root";
-    $password = "";
+require_once __DIR__ . '/config.php';
 
+function obtenerConexion() {
     try {
-        $conexion = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8", $user, $password);
+        $dsn = "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=utf8mb4";
+        $conexion = new PDO($dsn, DB_USER, DB_PASS);
         $conexion->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
         return $conexion;
     } catch (PDOException $e) {
-        die("Error de conexión: " . $e->getMessage());
+        error_log("Error de conexión PDO: " . $e->getMessage());
+        die("Error interno al conectar con la base de datos.");
     }
 }
-
-?>
-
-

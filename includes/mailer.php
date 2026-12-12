@@ -1,16 +1,14 @@
 <?php
+
+<?php
+
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
+require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../PHPMailer/src/Exception.php';
 require_once __DIR__ . '/../PHPMailer/src/PHPMailer.php';
 require_once __DIR__ . '/../PHPMailer/src/SMTP.php';
-
-define('SMTP_HOST', 'smtp.gmail.com');
-define('SMTP_PORT', 587);
-define('SMTP_USER', 'numeros39utopiaelrelampago@gmail.com');
-define('SMTP_PASS', 'eshlibgufsvtwzms');
-define('SMTP_FROM_NAME', 'Store of Ragnarok');
 
 function crearInstanciaMailer() {
     $mail = new PHPMailer(true);

@@ -249,5 +249,3 @@ function obtenerDatosCorreoVenta($idVenta) {
     $stmt->execute([':id' => intval($idVenta)]);
     return $stmt->fetch(PDO::FETCH_ASSOC);
 }
-
-?>

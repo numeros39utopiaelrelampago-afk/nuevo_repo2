@@ -1,4 +1,5 @@
 <?php 
+
 $tituloPagina = "Nueva Contraseña";
 include __DIR__ . '/../../includes/head.php';
 include __DIR__ . '/../../includes/header.php';
@@ -21,4 +22,7 @@ include __DIR__ . '/../../includes/header.php';
         <button type="submit" class="btn btn-success w-100">Guardar Nueva Contraseña</button>
     </form>
 </div>
-<?php include __DIR__ . '/../../includes/footer.php'; ?>
+<?php 
+include __DIR__ . '/../../includes/footer.php';
+
+?>

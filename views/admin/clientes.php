@@ -1,4 +1,5 @@
 <?php 
+
 $tituloPagina = "Gestión de Clientes (ABML)";
 include __DIR__ . '/../../includes/head.php';
 ?>
@@ -104,4 +105,5 @@ include __DIR__ . '/../../includes/head.php';
 
 <?php 
 include __DIR__ . '/../../includes/footer.php'; 
+
 ?>

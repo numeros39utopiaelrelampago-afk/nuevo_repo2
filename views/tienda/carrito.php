@@ -1,4 +1,5 @@
 <?php 
+
 $tituloPagina = "Mi Carrito";
 include __DIR__ . '/../../includes/head.php';
 include __DIR__ . '/../../includes/header.php';
@@ -86,4 +87,5 @@ function prepararEnvioCompra() {
 
 <?php 
 include __DIR__ . '/../../includes/footer.php'; 
+
 ?>
