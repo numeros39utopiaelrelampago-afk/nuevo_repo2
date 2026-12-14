@@ -1,6 +1,19 @@
 <?php
 
+require_once __DIR__ . '/../config/config.php';
+
 if (session_status() === PHP_SESSION_NONE) {
+    $esProduccion = (defined('ENTORNO') && ENTORNO === 'produccion');
+
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path'     => '/',
+        'domain'   => '',
+        'secure'   => $esProduccion,
+        'httponly' => true,
+        'samesite' => 'Lax'
+    ]);
+
     session_start();
 }
 
@@ -20,5 +33,3 @@ function renderizarBadgeEstadoVenta($estado) {
             return '<span class="badge bg-secondary">' . htmlspecialchars($estado) . '</span>';
     }
 }
-
-?>

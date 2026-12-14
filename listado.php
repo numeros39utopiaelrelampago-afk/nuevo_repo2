@@ -10,13 +10,14 @@ if (session_status() === PHP_SESSION_NONE) {
         'lifetime' => 0,
         'path'     => '/',
         'domain'   => '',
-        'secure'   => $esProduccion,
-        'httponly' => true,
-        'samesite' => 'Lax'
+        'secure'   => $esProduccion, // true en HTTPS, false en localhost HTTP
+        'httponly' => true,          // Bloquea acceso desde document.cookie (protección XSS)
+        'samesite' => 'Lax'          // Permite volver desde Mercado Pago sin perder la sesión
     ]);
 
     session_start();
 }
+
 
 require_once 'includes/init.php';
 require_once 'config/conexion.php';

@@ -1,0 +1,12 @@
+# 1. Prohibir listar archivos de carpetas sin index.php (protege models/, includes/, config/)
+Options -Indexes
+
+# 2. Bloquear acceso web directo a archivos sensibles (.env, .git, config.php, logs)
+<FilesMatch "^(config\.php|\.env|\.gitignore)$">
+    Require all denied
+</FilesMatch>
+
+# 3. Redirigir HTTP a HTTPS automáticamente (descomentar al subir al hosting con SSL)
+# RewriteEngine On
+# RewriteCond %{HTTPS} off
+# RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
