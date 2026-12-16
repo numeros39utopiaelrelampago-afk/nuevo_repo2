@@ -45,14 +45,30 @@ function obtenerClientePorId($id) {
     return $stmt->fetch(PDO::FETCH_ASSOC);
 }
 
-function actualizarCliente($id, $nombre, $email) {
-    $conexion = obtenerConexion();
-    $sql = "UPDATE usuarios SET nombre = :nombre, email = :email WHERE id = :id AND tipo = 'cliente'";
-    $stmt = $conexion->prepare($sql);
+function actualizarCliente($id, $nombre, $apellido, $email, $telefono, $direccion, $provincia, $ciudad, $codigoPostal) {
+    $pdo = obtenerConexion();
+    $sql = "UPDATE usuarios
+            SET nombre = :nombre,
+                apellido = :apellido,
+                email = :email,
+                telefono = :telefono,
+                direccion = :direccion,
+                provincia = :provincia,
+                ciudad = :ciudad,
+                codigo_postal = :codigo_postal
+            WHERE id = :id";
+
+    $stmt = $pdo->prepare($sql);
     return $stmt->execute([
-        ':nombre' => $nombre,
-        ':email'  => $email,
-        ':id'     => $id
+        ':id'            => $id,
+        ':nombre'        => $nombre,
+        ':apellido'      => $apellido,
+        ':email'         => $email,
+        ':telefono'      => $telefono,
+        ':direccion'     => $direccion,
+        ':provincia'     => $provincia,
+        ':ciudad'        => $ciudad,
+        ':codigo_postal' => $codigoPostal
     ]);
 }
 

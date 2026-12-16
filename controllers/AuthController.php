@@ -52,7 +52,7 @@ function procesarRegistro() {
         verificarTokenCsrf();
         $nombre = isset($_POST['nombre']) ? trim($_POST['nombre']) : '';
         $email  = isset($_POST['email']) ? trim($_POST['email']) : '';
-        $pass   = isset($_POST['pass']) ? trim($_POST['pass']) : '';
+        $pass   = isset($_POST['pass']) ? $_POST['pass'] : '';
 
         if (empty($nombre) || empty($email) || empty($pass)) {
             header("Location: index.php?accion=registro&error=Todos los campos son obligatorios");
@@ -62,6 +62,12 @@ function procesarRegistro() {
         $patronEmail = '/^[a-zA-Z0-9._%+-]{3,}@[a-zA-Z]{5,}\.com$/i';
         if (!preg_match($patronEmail, $email)) {
             header("Location: index.php?accion=registro&error=" . urlencode("El email debe tener al menos 3 caracteres antes del @, un dominio de mínimo 5 letras y terminar en .com"));
+            exit;
+        }
+
+        $resultadoPassword = validarSeguridadPassword($pass, $nombre, $email);
+        if ($resultadoPassword !== true) {
+            header("Location: index.php?accion=registro&error=" . urlencode($resultadoPassword));
             exit;
         }
 
@@ -227,11 +233,12 @@ function procesarRestablecerPassword() {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         verificarTokenCsrf();
         $token     = $_POST['token'] ?? '';
-        $passNueva = trim($_POST['pass_nueva'] ?? '');
-        $passConf  = trim($_POST['pass_confirmar'] ?? '');
+        $passNueva = $_POST['pass_nueva'] ?? '';
+        $passConf  = $_POST['pass_confirmar'] ?? '';
 
-        if (strlen($passNueva) < 6) {
-            header("Location: index.php?accion=restablecer_password&token=" . urlencode($token) . "&error=" . urlencode("La contraseña debe tener al menos 6 caracteres."));
+        $resultadoPassword = validarSeguridadPassword($passNueva);
+        if ($resultadoPassword !== true) {
+            header("Location: index.php?accion=restablecer_password&token=" . urlencode($token) . "&error=" . urlencode($resultadoPassword));
             exit;
         }
 

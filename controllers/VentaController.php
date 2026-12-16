@@ -21,34 +21,34 @@ function procesarCompra() {
         }
 
         try {
-    $resultadoVenta = registrarVentaCompleta($idUsuario, $items);
-    $idVenta          = $resultadoVenta['id_venta'];
-    $itemsVerificados = $resultadoVenta['items'];
+            $resultadoVenta = registrarVentaCompleta($idUsuario, $items);
+            $idVenta          = $resultadoVenta['id_venta'];
+            $itemsVerificados = $resultadoVenta['items'];
 
-    $urlBase     = "http://localhost/miweb"; // En producción: "https://tudominio.com"
-    $preferencia = crearPreferenciaMercadoPago($idVenta, $itemsVerificados, $urlBase);
+            $urlBase     = defined('URL_BASE') ? URL_BASE : "http://localhost/miweb";
+            $preferencia = crearPreferenciaMercadoPago($idVenta, $itemsVerificados, $urlBase);
 
-    guardarPreferenciaVenta($idVenta, $preferencia['id']);
+            guardarPreferenciaVenta($idVenta, $preferencia['id']);
 
-    $claveStorage = 'carrito_' . $idUsuario;
-    echo "<!DOCTYPE html>
-    <html lang='es'>
-    <head><meta charset='UTF-8'></head>
-    <body>
-        <p>Redirigiendo a Mercado Pago...</p>
-        <script>
-            localStorage.removeItem('{$claveStorage}');
-            window.location.href = '" . htmlspecialchars($preferencia['init_point'], ENT_QUOTES) . "';
-        </script>
-    </body>
-    </html>";
-    exit;
+            $claveStorage = 'carrito_' . $idUsuario;
+            echo "<!DOCTYPE html>
+            <html lang='es'>
+            <head><meta charset='UTF-8'></head>
+            <body>
+                <p>Redirigiendo a Mercado Pago...</p>
+                <script>
+                    localStorage.removeItem('{$claveStorage}');
+                    window.location.href = '" . htmlspecialchars($preferencia['init_point'], ENT_QUOTES) . "';
+                </script>
+            </body>
+            </html>";
+            exit;
 
-} catch (Exception $e) {
-    header("Location: index.php?accion=carrito&error=" . urlencode($e->getMessage()));
-    exit;
-}
-}
+        } catch (Exception $e) {
+            header("Location: index.php?accion=carrito&error=" . urlencode($e->getMessage()));
+            exit;
+        }
+    }
 
     // Si alguien intenta entrar a procesar_compra por URL (GET), lo devolvemos al carrito
     header("Location: index.php?accion=carrito");

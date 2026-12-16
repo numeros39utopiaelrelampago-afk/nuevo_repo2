@@ -1,7 +1,9 @@
-<?php 
+<?php
 
 $tituloPagina = "Gestión de Clientes (ABML)";
 include __DIR__ . '/../../includes/head.php';
+
+$errorMensaje = !empty($error) ? $error : ($_GET['error'] ?? '');
 ?>
 
 <?php require_once __DIR__ . '/../layouts/admin_nav.php'; ?>
@@ -11,14 +13,15 @@ include __DIR__ . '/../../includes/head.php';
     <?php if (!empty($mensaje)): ?>
         <div class="alert alert-success"><?php echo htmlspecialchars($mensaje); ?></div>
     <?php endif; ?>
-    <?php if (!empty($error)): ?>
-        <div class="alert alert-danger"><?php echo htmlspecialchars($error); ?></div>
+    <?php if (!empty($errorMensaje)): ?>
+        <div class="alert alert-danger"><?php echo htmlspecialchars($errorMensaje); ?></div>
     <?php endif; ?>
 
     <div class="row mt-3">
         <div class="col-lg-4 col-md-5 mb-4">
             <div class="card shadow-sm border p-3">
                 <h4 class="mb-3">Alta de Nuevo Cliente</h4>
+
                 <form method="POST" action="index.php?accion=admin_cliente_crear">
                     <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(obtenerTokenCsrf()); ?>">
                     <div class="mb-2">
@@ -27,19 +30,21 @@ include __DIR__ . '/../../includes/head.php';
                     </div>
                     <div class="mb-2">
                         <label class="form-label fw-bold">Email:</label>
-                        <input 
-    type="text" 
-    name="email" 
-    id="email" 
-    class="form-control" 
-    placeholder="ejemplo@correo.com"
-    pattern="^[a-zA-Z0-9._%+-]{3,}@[a-zA-Z]{5,}\.com$"
-    title="Debe tener mínimo 3 caracteres antes del @, al menos 5 letras en el dominio y terminar exactamente en .com"
-    required>
+                        <input
+                            type="text"
+                            name="email"
+                            id="email"
+                            class="form-control"
+                            placeholder="ejemplo@correo.com"
+                            pattern="^[a-zA-Z0-9._%+-]{3,}@[a-zA-Z]{5,}\.com$"
+                            title="Debe tener mínimo 3 caracteres antes del @, al menos 5 letras en el dominio y terminar exactamente en .com"
+                            required>
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-bold">Contraseña:</label>
-                        <input type="password" name="pass" class="form-control" required>
+                        <input type="password" name="pass" minlength="8" maxlength="72" class="form-control" oninvalid="this.setCustomValidity(this.value.length < 8 ? 'Ingresá al menos 8 caracteres (actualmente tenés ' + this.value.length + ').' : 'Completá este campo.')"
+                        oninput="this.setCustomValidity('')" required>
+                        <small class="form-text text-muted">Mínimo 8 caracteres, incluyendo al menos una letra y un número.</small>
                     </div>
                     <button type="submit" class="btn btn-primary w-100">Guardar Cliente</button>
                 </form>
@@ -63,16 +68,16 @@ include __DIR__ . '/../../includes/head.php';
                         <tbody>
                             <?php foreach ($clientes as $c): ?>
                                 <tr>
-                                    <td><?php echo $c['id']; ?></td>
+                                    <td><?php echo (int)$c['id']; ?></td>
                                     <td><?php echo htmlspecialchars($c['nombre']); ?></td>
                                     <td><?php echo htmlspecialchars($c['email']); ?></td>
                                     <td class="text-nowrap">
-                                        <a href="index.php?accion=admin_cliente_editar&id=<?php echo $c['id']; ?>" class="btn btn-sm btn-primary">Modificar</a>  
-                                        <form method="POST" action="index.php?accion=admin_prod_eliminar" class="d-inline" onsubmit="return confirm('¿Dar de baja este producto?');">
-    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(obtenerTokenCsrf()); ?>">
-    <input type="hidden" name="id" value="<?php echo $p['id']; ?>">
-    <button type="submit" class="btn btn-sm btn-danger">Baja</button>
-</form>
+                                        <a href="index.php?accion=admin_cliente_editar&id=<?php echo (int)$c['id']; ?>" class="btn btn-sm btn-primary">Modificar</a>
+                                        <form method="POST" action="index.php?accion=admin_cliente_eliminar" class="d-inline" onsubmit="return confirm('¿Eliminar cliente?');">
+                                            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(obtenerTokenCsrf()); ?>">
+                                            <input type="hidden" name="id" value="<?php echo (int)$c['id']; ?>">
+                                            <button type="submit" class="btn btn-sm btn-danger">Baja</button>
+                                        </form>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
@@ -103,7 +108,6 @@ include __DIR__ . '/../../includes/head.php';
     </div>
 </main>
 
-<?php 
-include __DIR__ . '/../../includes/footer.php'; 
-
+<?php
+include __DIR__ . '/../../includes/footer.php';
 ?>

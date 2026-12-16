@@ -63,7 +63,7 @@ function crearClienteAdmin() {
         verificarTokenCsrf();
         $nombre = isset($_POST['nombre']) ? trim($_POST['nombre']) : '';
         $email  = isset($_POST['email']) ? trim($_POST['email']) : '';
-        $pass   = isset($_POST['pass']) ? trim($_POST['pass']) : '';
+        $pass   = isset($_POST['pass']) ? $_POST['pass'] : '';
 
         if (empty($nombre) || empty($email) || empty($pass)) {
             header("Location: index.php?accion=admin_clientes&error=Todos los campos son obligatorios");
@@ -73,6 +73,12 @@ function crearClienteAdmin() {
         $patronEmail = '/^[a-zA-Z0-9._%+-]{3,}@[a-zA-Z]{5,}\.com$/';
         if (!preg_match($patronEmail, $email)) {
             header("Location: index.php?accion=admin_clientes&error=El email no cumple con el formato solicitado (mínimo 3 caracteres antes del @, dominio de 5 letras y terminar en .com)");
+            exit;
+        }
+
+        $resultadoPassword = validarSeguridadPassword($pass, $nombre, $email);
+        if ($resultadoPassword !== true) {
+            header("Location: index.php?accion=admin_clientes&error=" . urlencode($resultadoPassword));
             exit;
         }
 
@@ -89,10 +95,33 @@ function editarClienteAdmin() {
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         verificarTokenCsrf();
-        $nombre = trim($_POST['nombre']);
-        $email  = trim($_POST['email']);
-        actualizarCliente($id, $nombre, $email);
-        header("Location: index.php?accion=admin_clientes&mensaje=Cliente modificado con exito");
+        $nombre        = isset($_POST['nombre']) ? trim($_POST['nombre']) : '';
+        $apellido      = isset($_POST['apellido']) ? trim($_POST['apellido']) : '';
+        $email         = isset($_POST['email']) ? trim($_POST['email']) : '';
+        $telefono      = isset($_POST['telefono']) ? trim($_POST['telefono']) : '';
+        $direccion     = isset($_POST['direccion']) ? trim($_POST['direccion']) : '';
+        $provincia     = isset($_POST['provincia']) ? trim($_POST['provincia']) : '';
+        $ciudad        = isset($_POST['ciudad']) ? trim($_POST['ciudad']) : '';
+        $codigoPostal  = isset($_POST['codigo_postal']) ? trim($_POST['codigo_postal']) : '';
+
+        if ($id <= 0 || empty($nombre) || empty($email)) {
+            header("Location: index.php?accion=admin_cliente_editar&id={$id}&error=" . urlencode("Nombre y email son obligatorios"));
+            exit;
+        }
+
+        actualizarCliente(
+            $id,
+            $nombre,
+            $apellido,
+            $email,
+            $telefono,
+            $direccion,
+            $provincia,
+            $ciudad,
+            $codigoPostal
+        );
+
+        header("Location: index.php?accion=admin_clientes&mensaje=" . urlencode("Cliente modificado con éxito"));
         exit;
     }
 
