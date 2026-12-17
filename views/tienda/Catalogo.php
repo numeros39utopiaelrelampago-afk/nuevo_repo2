@@ -10,8 +10,8 @@ include __DIR__ . '/../../includes/header.php';
   <div class="carousel-inner rounded-2
    shadow-sm">
     <div class="carousel-item active" data-bs-interval="4000">
-        <a href="listado.php?categoria[]=2&categoria[]=3&categoria[]=5">
-            <img src="assets/img/banner1.jpg" class="d-block w-100 object-fit-cover" style="height: 200px;" alt="Cartas sueltas">
+        <a href="listado.php?categoria[]=2&categoria[]=3&categoria[]=5&categoria[]=8">
+            <img src="assets/img/banner1.jpg" class="d-block w-100 object-fit-cover" style="height: 200px;" alt="Cartas">
         </a> 
     </div>
 
