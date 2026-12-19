@@ -46,10 +46,13 @@ include __DIR__ . '/../../includes/head.php';
             <option value="ghost">Ghost</option>
             <option value="gold">Gold</option>
             <option value="platinum">Platinum</option>
+            <option value="prismatic ultimate">Prismatic Ultimate</option>
             <option value="prismatic collector">Prismatic Collector</option>
             <option value="prismatic secret">Prismatic Secret</option>
             <option value="qcr">QCR</option>
+            <option value="starfoil">Starfoil</option>
             <option value="shatterfoil">Shatterfoil</option>
+            <option value="mosaic">Mosaic</option>
             <option value="collector">Collector</option>
             <option value="otra">Otra</option>
         </select>

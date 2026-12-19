@@ -54,9 +54,10 @@ include __DIR__ . '/../../includes/head.php';
         <option value="">Seleccione una rareza</option>
         <?php 
         $listaRarezasOpciones = [
-            'COMMON', 'RARE', 'SUPER', 'ULTRA', 'SECRET', 'ULTIMATE', 'GHOST', 
-            'GOLD', 'PLATINUM', 'PRISMATIC COLLECTOR', 'PRISMATIC SECRET', 
-            'QCR', 'SHATTERFOIL', 'COLLECTOR', 'OTRA'
+            'common', 'rare', 'super', 'ultra', 'secret', 'ultimate', 'ghost', 
+            
+            'gold', 'platinum', 'prismatic collector', 'prismatic ultimate', 'prismatic secret rare', 
+            'QCR', 'starfoil', 'mosaic', 'shatterfoil', 'collector', 'otra'
         ];
         foreach ($listaRarezasOpciones as $r): 
         ?>
